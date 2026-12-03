@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:gestao_manicure/views/home_page.dart';
+import 'package:gestao_manicure/views/auth_page.dart';
 
 import 'firebase_options.dart';
 
@@ -17,9 +19,24 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.white70)),
       debugShowCheckedModeBanner: false,
-      home: const HomePage(),
+      // Mostra o cadastro enquanto não houver usuário logado e a Home depois.
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: Color.fromARGB(255, 252, 108, 133),
+                ),
+              ),
+            );
+          }
+          return snapshot.hasData ? const HomePage() : const LoginPage();
+        },
+      ),
     );
   }
 }

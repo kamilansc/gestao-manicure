@@ -12,7 +12,20 @@
           "package_name": "br.com.kamilansc.gestao_manicure"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "848604022623-gbmm89ms9rer0rkqq5qr1gciqthhgd0d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "br.com.kamilansc.gestao_manicure",
+            "certificate_hash": "217e1fdc712af2d19e0de255d39a6a22966c480d"
+          }
+        },
+        {
+          "client_id": "848604022623-qqag1gg10vtmbunge31fblua5rs017m7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAC27ndaVnU6iM_CfoC3nBtDz2AHq9fwg0"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "848604022623-qqag1gg10vtmbunge31fblua5rs017m7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

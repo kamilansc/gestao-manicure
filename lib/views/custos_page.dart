@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/despesa_model.dart';
+import '../widgets/cabecalho.dart';
 
 class CustosPage extends StatelessWidget {
   const CustosPage({super.key});
 
-  static const _corRosa = Color(0xFFFC6C85);
   static const _corRoxo = Color(0xFF9B7BEA);
 
   static final List<DespesaModel> _despesas = [
@@ -42,47 +42,11 @@ class CustosPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'MÊS ATUAL',
-                      style: TextStyle(
-                        color: _corRosa,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Gastos & Materiais',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton.filled(
-                tooltip: 'Adicionar despesa',
-                style: IconButton.styleFrom(
-                  backgroundColor: _corRosa,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Cadastro ainda não implementado.'),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          CabecalhoPagina(
+            rotulo: 'MÊS ATUAL',
+            titulo: 'Gastos & Materiais',
+            dicaBotao: 'Adicionar despesa',
+            onAdicionar: () {},
           ),
           const SizedBox(height: 20),
           Container(

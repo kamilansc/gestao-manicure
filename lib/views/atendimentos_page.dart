@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
+import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/views/novo_agendamento_page.dart';
+import 'package:gestao_manicure/widgets/cabecalho.dart';
 
-
-class AgendaPage extends StatefulWidget {
-  const AgendaPage({super.key});
+class AtendimentosPage extends StatefulWidget {
+  const AtendimentosPage({super.key});
 
   @override
-  State<AgendaPage> createState() => _AgendaPageState();
+  State<AtendimentosPage> createState() => _AtendimentosPageState();
 }
 
-class _AgendaPageState extends State<AgendaPage> {
+class _AtendimentosPageState extends State<AtendimentosPage> {
   String get _data => _dataHoje();
-  final Color colorMelancia = Color.fromARGB(255, 252, 108, 133);
+  final Color corMelancia = Color.fromARGB(255, 252, 108, 133);
   final Color corRoxo = Color.fromARGB(255, 155, 123, 234);
 
   final AtendimentoController _controller = AtendimentoController();
@@ -22,7 +23,10 @@ class _AgendaPageState extends State<AgendaPage> {
   @override
   void initState() {
     super.initState();
-    _atendimentosStream = _controller.carregarAtendimentos();
+    final idUsuario = AuthController().usuarioAtual!.uid;
+    _atendimentosStream = _controller.carregarAtendimentos(
+      idUsuario: idUsuario,
+    );
   }
 
   String _dataHoje() {
@@ -42,7 +46,9 @@ class _AgendaPageState extends State<AgendaPage> {
       'DEZ',
     ];
 
-    return 'HOJE, ${data.day} ${meses[data.month - 1]}';
+    const diasDaSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+
+    return '${diasDaSemana[data.weekday - 1]}, ${data.day} ${meses[data.month - 1]}';
   }
 
   String _formatarHora(DateTime data) {
@@ -51,117 +57,101 @@ class _AgendaPageState extends State<AgendaPage> {
     return '$hora:$minuto';
   }
 
+  String _formatarDuracaoEstimada(int duracaoEstimada) {
+    final horas = duracaoEstimada ~/ 60;
+    final min = duracaoEstimada - horas * 60;
+    return horas > 0 && min > 0
+        ? '${horas}h $min min'
+        : horas <= 0
+        ? '$min min'
+        : '${horas}h';
+  }
+
   String _formatarValor(double valor) =>
       'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 40),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Atendimentos',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      _data,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: colorMelancia,
-                      ),
-                    ),
-                  ],
-                ),
-                FilledButton(
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const NovoAgendamentoPage(),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    shape: const CircleBorder(),
-                    fixedSize: const Size(50, 50),
-                    backgroundColor: colorMelancia,
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.add, color: Colors.white, size: 30),
-                  ),
-                ),
-              ],
-            ),
-            Expanded(
-              child: StreamBuilder<List<AtendimentoModel>>(
-                stream: _atendimentosStream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Text(
-                        'Erro ao carregar atendimentos:\n${snapshot.error}',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                  }
-
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(
-                      child: CircularProgressIndicator(color: colorMelancia),
-                    );
-                  }
-
-                  final atendimentos = snapshot.data ?? [];
-                  final qtdAgendados = atendimentos
-                      .where((a) => a.status == 'agendado')
-                      .length;
-                  final qtdConcluidos = atendimentos
-                      .where((a) => a.status == 'concluido')
-                      .length;
-
-                  return Column(
-                    children: [
-                      _resumoDoDia(
-                        total: atendimentos.length,
-                        agendados: qtdAgendados,
-                        concluidos: qtdConcluidos,
-                      ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: atendimentos.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'Nenhum atendimento para hoje.',
-                                  style: TextStyle(color: Colors.grey.shade600),
-                                ),
-                              )
-                            : ListView.separated(
-                                padding: EdgeInsets.zero,
-                                itemCount: atendimentos.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) =>
-                                    _cardAtendimento(atendimentos[index]),
-                              ),
-                      ),
-                    ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: CabecalhoPagina(
+                rotulo: _data,
+                titulo: 'Atendimentos do dia',
+                dicaBotao: 'Novo agendamento',
+                onAdicionar: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const NovoAgendamentoPage(),
                   );
                 },
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: StreamBuilder<List<AtendimentoModel>>(
+                  stream: _atendimentosStream,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          'Erro ao carregar atendimentos:\n${snapshot.error}',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    }
+
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(
+                        child: CircularProgressIndicator(color: corMelancia),
+                      );
+                    }
+
+                    final atendimentos = snapshot.data ?? [];
+                    final qtdAgendados = atendimentos
+                        .where((a) => a.status == 'agendado')
+                        .length;
+                    final qtdConcluidos = atendimentos
+                        .where((a) => a.status == 'concluido')
+                        .length;
+
+                    return Column(
+                      children: [
+                        _resumoDoDia(
+                          total: atendimentos.length,
+                          agendados: qtdAgendados,
+                          concluidos: qtdConcluidos,
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: atendimentos.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    'Nenhum atendimento para hoje.',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                )
+                              : ListView.separated(
+                                  padding: EdgeInsets.zero,
+                                  itemCount: atendimentos.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) =>
+                                      _cardAtendimento(atendimentos[index]),
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -243,7 +233,7 @@ class _AgendaPageState extends State<AgendaPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(Icons.access_time, size: 16, color: colorMelancia),
+              Icon(Icons.access_time, size: 16, color: corMelancia),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -251,7 +241,7 @@ class _AgendaPageState extends State<AgendaPage> {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
-                    color: colorMelancia,
+                    color: corMelancia,
                   ),
                 ),
               ),
@@ -292,7 +282,7 @@ class _AgendaPageState extends State<AgendaPage> {
 
           // Tempo estimado
           Text(
-            'Tempo estimado: ${atendimento.duracaoEstimada} min',
+            'Tempo estimado: ${_formatarDuracaoEstimada(atendimento.duracaoEstimada)}',
             style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 10),
@@ -309,14 +299,14 @@ class _AgendaPageState extends State<AgendaPage> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: colorMelancia.withValues(alpha: 0.10),
+                      color: corRoxo.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       p.descricao,
                       style: TextStyle(
                         fontSize: 13,
-                        color: colorMelancia,
+                        color: corRoxo,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -338,11 +328,7 @@ class _AgendaPageState extends State<AgendaPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 18,
-                  color: colorMelancia,
-                ),
+                Icon(Icons.location_on_outlined, size: 18, color: corMelancia),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
