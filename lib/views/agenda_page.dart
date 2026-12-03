@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
+import 'package:gestao_manicure/views/novo_agendamento_page.dart';
+
 
 class AgendaPage extends StatefulWidget {
   const AgendaPage({super.key});
@@ -85,7 +87,14 @@ class _AgendaPageState extends State<AgendaPage> {
                   ],
                 ),
                 FilledButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const NovoAgendamentoPage(),
+                    );
+                  },
                   style: FilledButton.styleFrom(
                     shape: const CircleBorder(),
                     fixedSize: const Size(50, 50),

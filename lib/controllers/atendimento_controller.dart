@@ -23,4 +23,8 @@ class AtendimentoController {
               .toList(),
         );
   }
+
+  Future<void> adicionarAtendimento(AtendimentoModel atendimento) async {
+    await _atendimentos.add(atendimento.toMap());
+  } 
 }

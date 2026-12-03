@@ -4,17 +4,17 @@ class ProcedimentoModel {
   final String? id;
   final String descricao;
   final double preco;
-  final bool status;
+  final bool ativo;
 
   ProcedimentoModel({
     this.id,
     required this.descricao,
     required this.preco,
-    this.status = true,
+    this.ativo = true,
   });
 
   Map<String, dynamic> toMap() {
-    return {'descricao': descricao, 'preco': preco, 'status': status};
+    return {'descricao': descricao, 'preco': preco, 'ativo': ativo};
   }
 
   factory ProcedimentoModel.fromFirestore(DocumentSnapshot doc) {
@@ -23,7 +23,7 @@ class ProcedimentoModel {
       id: doc.id,
       descricao: data['descricao'] ?? '',
       preco: (data['preco'] ?? 0).toDouble(),
-      status: data['status'] ?? true,
+      ativo: data['ativo'] ?? true,
     );
   }
 }
