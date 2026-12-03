@@ -17,6 +17,7 @@ class ProcedimentoModel {
     required this.duracaoEstimada,
   });
 
+
   Map<String, dynamic> toMap() {
     return {
       'descricao': descricao,
