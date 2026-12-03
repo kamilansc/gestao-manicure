@@ -3,6 +3,7 @@ import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
+import 'package:gestao_manicure/controllers/auth_controller.dart';
 
 
 class NovoAgendamentoPage extends StatefulWidget {
@@ -19,6 +20,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   final TextEditingController _dataController = TextEditingController();
   final TextEditingController _enderecoController = TextEditingController();
   final AtendimentoController _atendimentoController = AtendimentoController();
+  final AuthController _authController = AuthController();
 
   final ProcedimentoController _procedimentoController =
       ProcedimentoController();
@@ -170,7 +172,18 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
       );
     }).toList();
 
+    final usuario = _authController.usuarioAtual;
+    if (usuario == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Você precisa estar logado para criar um agendamento.'),
+        ),
+      );
+      return;
+    }
+
     final atendimento = AtendimentoModel(
+      idUsuario: usuario.uid,
       nomeCliente: _nomeController.text.trim(),
       enderecoCliente: _enderecoController.text.trim(),
       data: dataHorario,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
+import 'package:gestao_manicure/widgets/cabecalho.dart';
 
 class ProcedimentosPage extends StatefulWidget {
   const ProcedimentosPage({super.key});
@@ -43,10 +44,15 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(
                 children: [
-                  _constroiCabecalho(),
+                  CabecalhoPagina(
+                    rotulo: 'CATÁLOGO',
+                    titulo: 'Meus Procedimentos',
+                    dicaBotao: 'Adicionar procedimento',
+                    onAdicionar: () {},
+                  ),
                   const SizedBox(height: 14),
                   _constroiCampoDeBusca(),
                   const SizedBox(height: 14),
@@ -62,45 +68,6 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _constroiCabecalho() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'CATÁLOGO',
-              style: TextStyle(
-                fontSize: 12,
-                color: colorMelancia,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'Meus Procedimentos',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        Tooltip(
-          message: 'Adicionar procedimento',
-          child: FilledButton(
-            onPressed: () {},
-            style: FilledButton.styleFrom(
-              shape: const CircleBorder(),
-              fixedSize: const Size(50, 50),
-              backgroundColor: colorMelancia,
-              padding: EdgeInsets.zero,
-            ),
-            child: const Icon(Icons.add, color: Colors.white, size: 28),
-          ),
-        ),
-      ],
     );
   }
 

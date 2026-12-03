@@ -34,6 +34,7 @@ class ItemProcedimentoAtendimento {
 
 class AtendimentoModel {
   final String? id;
+  final String idUsuario;
   final String nomeCliente;
   final String enderecoCliente;
   final DateTime data;
@@ -44,6 +45,7 @@ class AtendimentoModel {
 
   AtendimentoModel({
     this.id,
+    required this.idUsuario,
     required this.nomeCliente,
     required this.enderecoCliente,
     required this.data,
@@ -60,6 +62,7 @@ class AtendimentoModel {
 
   Map<String, dynamic> toMap() {
     return {
+      'id_usuario': idUsuario,
       'nome_cliente': nomeCliente,
       'endereco_cliente': enderecoCliente,
       'data': Timestamp.fromDate(data),
@@ -76,6 +79,7 @@ class AtendimentoModel {
 
     return AtendimentoModel(
       id: doc.id,
+      idUsuario: dataMap['id_usuario'] ?? '',
       nomeCliente: dataMap['nome_cliente'] ?? '',
       enderecoCliente: dataMap['endereco_cliente'] ?? '',
       data: (dataMap['data'] as Timestamp).toDate(),

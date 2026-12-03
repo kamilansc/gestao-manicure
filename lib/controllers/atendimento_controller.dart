@@ -5,14 +5,19 @@ class AtendimentoController {
   final CollectionReference _atendimentos = FirebaseFirestore.instance
       .collection('atendimentos');
 
-  /// Busca os atendimentos do dia informado (padrão: hoje), ordenados por horário.
+  /// Busca os atendimentos do usuário informado no dia informado (padrão: hoje),
+  /// ordenados por horário.
   /// Retorna um Stream para que a tela atualize em tempo real.
-  Stream<List<AtendimentoModel>> carregarAtendimentos({DateTime? dia}) {
+  Stream<List<AtendimentoModel>> carregarAtendimentos({
+    required String idUsuario,
+    DateTime? dia,
+  }) {
     final base = dia ?? DateTime.now();
     final inicio = DateTime(base.year, base.month, base.day);
     final fim = inicio.add(const Duration(days: 1));
 
     return _atendimentos
+        .where('id_usuario', isEqualTo: idUsuario)
         .where('data', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
         .where('data', isLessThan: Timestamp.fromDate(fim))
         .orderBy('data')
