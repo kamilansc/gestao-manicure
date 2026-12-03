@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gestao_manicure/views/procedimentos_page.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'agenda_page.dart';
 import 'custos_page.dart';
@@ -18,7 +20,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: IndexedStack(
         index: _indiceSelecionado,
-        children: const [AgendaPage(), CustosPage()],
+        children: const [AgendaPage(), ProcedimentosPage(), CustosPage()],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indiceSelecionado,
@@ -30,6 +32,10 @@ class _HomePageState extends State<HomePage> {
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.access_time), label: 'Dia'),
+          BottomNavigationBarItem(
+            icon: Icon(LucideIcons.sparkle),
+            label: 'Procedimentos',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.sell_outlined),
             label: 'Custos',
