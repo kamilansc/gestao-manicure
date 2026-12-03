@@ -64,7 +64,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
               Expanded(
                 child: StreamBuilder<List<ProcedimentoModel>>(
-                  stream: _procedimentoController.carregarTodos(),
+                  stream: _procedimentoController.carregarProcedimentos(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return const Center(
