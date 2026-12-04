@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 
 import 'atendimentos_page.dart';
-import 'custos_page.dart';
+import 'despesas_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -15,11 +15,11 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   // Abas do BottomNavigationBar, na mesma ordem dos itens:
-  // 0 = Dia (Agenda), 1 = Procedimentos, 2 = Custos, 3 = Sair.
+  // 0 = Dia (Agenda), 1 = Procedimentos, 2 = Despesas, 3 = Sair.
   static const _paginas = <Widget>[
     AtendimentosPage(), // 0
     ProcedimentosPage(), // 1
-    CustosPage(), // 2
+    DespesasPage(), // 2
   ];
 
   static const _indiceAgenda = 0;
@@ -61,7 +61,7 @@ class _HomePageState extends State<HomePage> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.sell_outlined),
-            label: 'Custos',
+            label: 'Despesas',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.logout), label: 'Sair'),
         ],

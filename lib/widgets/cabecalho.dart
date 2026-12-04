@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Cabeçalho padrão das telas principais (Agenda, Procedimentos e Custos).
+/// Cabeçalho padrão das telas principais (Agenda, Procedimentos e Despesas).
 /// Mostra um rótulo pequeno em destaque, o título da tela e um botão
 /// circular de adicionar à direita.
 class CabecalhoPagina extends StatelessWidget {
