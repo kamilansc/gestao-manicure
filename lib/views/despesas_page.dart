@@ -3,32 +3,13 @@ import 'package:flutter/material.dart';
 import '../models/despesa_model.dart';
 import '../widgets/cabecalho.dart';
 
-class CustosPage extends StatelessWidget {
-  const CustosPage({super.key});
+class DespesasPage extends StatelessWidget {
+  const DespesasPage({super.key});
 
   static const _corRoxo = Color(0xFF9B7BEA);
 
   static final List<DespesaModel> _despesas = [
-    DespesaModel(
-      descricao: 'Luvas de Nitrilo Rosa (Caixa 100 un)',
-      valor: 45.00,
-      data: DateTime(2026, 11, 14),
-    ),
-    DespesaModel(
-      descricao: 'Coleção Esmaltes Risqué (4 un)',
-      valor: 36.00,
-      data: DateTime(2026, 11, 11),
-    ),
-    DespesaModel(
-      descricao: 'Kit de Lixas descartáveis e palitos',
-      valor: 28.00,
-      data: DateTime(2026, 11, 8),
-    ),
-    DespesaModel(
-      descricao: 'Alicate Mundial 722 Inox',
-      valor: 42.00,
-      data: DateTime(2026, 11, 5),
-    ),
+  
   ];
   @override
   Widget build(BuildContext context) {
@@ -99,17 +80,17 @@ class CustosPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          ..._despesas.map((despesa) => _CardCusto(despesa: despesa)),
+          ..._despesas.map((despesa) => _CardDespesa(despesa: despesa)),
         ],
       ),
     );
   }
 }
 
-class _CardCusto extends StatelessWidget {
+class _CardDespesa extends StatelessWidget {
   final DespesaModel despesa;
 
-  const _CardCusto({required this.despesa});
+  const _CardDespesa({required this.despesa});
 
   @override
   Widget build(BuildContext context) {
