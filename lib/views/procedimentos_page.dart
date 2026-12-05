@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
+import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
 class ProcedimentosPage extends StatefulWidget {
   const ProcedimentosPage({super.key});
@@ -11,7 +13,7 @@ class ProcedimentosPage extends StatefulWidget {
 }
 
 class _ProcedimentosPageState extends State<ProcedimentosPage> {
-  final Color colorMelancia = Color.fromARGB(255, 252, 108, 133);
+  final Color corMelancia = Color.fromARGB(255, 252, 108, 133);
   final Color corRoxo = Color.fromARGB(255, 155, 123, 234);
   final Color corRosaClaro = Color.fromARGB(255, 240, 227, 233);
   final Color corRosaGoiaba = Color.fromARGB(255, 220, 105, 137);
@@ -28,7 +30,8 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
   @override
   void initState() {
     super.initState();
-    _procedimentosStream = _controller.carregarProcedimentos();
+    final idUsuario = AuthController().usuarioAtual!.uid;
+    _procedimentosStream = _controller.carregarProcedimentos(idUsuario);
   }
 
   @override
@@ -113,10 +116,13 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
       stream: _procedimentosStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(child: Text('Erro ao carregar procedimentos'));
+          return const MensagemEstadoTela(
+            mensagem: 'Erro ao carregar procedimentos.',
+            tipo: TipoMensagemEstadoTela.erro,
+          );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator(color: corMelancia));
         }
         final procedimentos = snapshot.data ?? <ProcedimentoModel>[];
         return Column(
@@ -139,7 +145,9 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
             ),
             Expanded(
               child: procedimentos.isEmpty
-                  ? const Center(child: Text('Nenhum procedimento cadastrado'))
+                  ? const MensagemEstadoTela(
+                      mensagem: 'Nenhum procedimento cadastrado.',
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.all(4),
                       itemCount: procedimentos.length,
