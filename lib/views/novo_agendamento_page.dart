@@ -26,7 +26,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
       ProcedimentoController();
 
   final Map<String, ProcedimentoModel> procedimentosSelecionados = {};
+
+  // Recebe o usuário para, posteriormente, na invocação da função,
+  // passar o idUsuario logado
+  late final idUsuario;
   
+  @override
+  void initState() {
+    super.initState();
+    idUsuario = AuthController().usuarioAtual!.uid;
+  }
+
   @override
 
   void dispose() {
@@ -66,7 +76,9 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
               Expanded(
                 child: StreamBuilder<List<ProcedimentoModel>>(
-                  stream: _procedimentoController.carregarProcedimentos(),
+                  stream: _procedimentoController.carregarProcedimentos(
+                    idUsuario,
+                  ),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
                       return const Center(
