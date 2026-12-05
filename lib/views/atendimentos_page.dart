@@ -4,6 +4,7 @@ import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/views/novo_agendamento_page.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
+import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
 class AtendimentosPage extends StatefulWidget {
   const AtendimentosPage({super.key});
@@ -99,11 +100,10 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                   stream: _atendimentosStream,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Erro ao carregar atendimentos:\n${snapshot.error}',
-                          textAlign: TextAlign.center,
-                        ),
+                      return MensagemEstadoTela(
+                        mensagem:
+                            'Erro ao carregar atendimentos:\n${snapshot.error}',
+                        tipo: TipoMensagemEstadoTela.erro,
                       );
                     }
 
@@ -131,13 +131,8 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                         const SizedBox(height: 16),
                         Expanded(
                           child: atendimentos.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    'Nenhum atendimento para hoje.',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
+                              ? const MensagemEstadoTela(
+                                  mensagem: 'Nenhum atendimento para hoje.',
                                 )
                               : ListView.separated(
                                   padding: EdgeInsets.zero,

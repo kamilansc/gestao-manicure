@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
 import '../models/despesa_model.dart';
 import '../widgets/cabecalho.dart';
@@ -34,11 +35,9 @@ class _DespesasPageState extends State<DespesasPage> {
       stream: _despesasStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Erro ao carregar despesas: \n${snapshot.error}'),
-            ),
+          return MensagemEstadoTela(
+            mensagem: 'Erro ao carregar despesas: \n${snapshot.error}',
+            tipo: TipoMensagemEstadoTela.erro,
           );
         }
 
@@ -60,27 +59,36 @@ class _DespesasPageState extends State<DespesasPage> {
     );
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          CabecalhoPagina(
-            rotulo: 'MÊS ATUAL',
-            titulo: 'Gastos & Materiais',
-            dicaBotao: 'Adicionar despesa',
-            onAdicionar: () {},
-          ),
-          const SizedBox(height: 20),
-          _resumoDoMes(total),
-          const SizedBox(height: 24),
-          _cabecalhoHistorico(despesas.length),
-          const SizedBox(height: 12),
-          if (despesas.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Nenhuma despesa neste mês'),
+      child: Padding(
+        padding: EdgeInsetsGeometry.all(16),
+        child: Column(
+          children: [
+            CabecalhoPagina(
+              rotulo: 'MÊS ATUAL',
+              titulo: 'Gastos & Materiais',
+              dicaBotao: 'Adicionar despesa',
+              onAdicionar: () {},
             ),
-          ...despesas.map((despesa) => _CardDespesa(despesa: despesa)),
-        ],
+            const SizedBox(height: 20),
+            _resumoDoMes(total),
+            const SizedBox(height: 24),
+            _cabecalhoHistorico(despesas.length),
+            const SizedBox(height: 12),
+            Expanded(
+              child: despesas.isEmpty
+                  ? const MensagemEstadoTela(
+                      mensagem: 'Nenhuma despesa neste mês.',
+                    )
+                  : ListView(
+                      children: [
+                        ...despesas.map(
+                          (despesa) => _CardDespesa(despesa: despesa),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
