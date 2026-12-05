@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
@@ -28,7 +29,8 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
   @override
   void initState() {
     super.initState();
-    _procedimentosStream = _controller.carregarProcedimentos();
+    final idUsuario = AuthController().usuarioAtual!.uid;
+    _procedimentosStream = _controller.carregarProcedimentos(idUsuario);
   }
 
   @override
