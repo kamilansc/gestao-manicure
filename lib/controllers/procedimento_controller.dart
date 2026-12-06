@@ -4,9 +4,7 @@ import '../services/procedimento_service.dart';
 class ProcedimentoController {
   final ProcedimentoService _service = ProcedimentoService();
 
-  Stream<List<ProcedimentoModel>> carregarProcedimentos(
-    String idUsuario,
-  ) {
+  Stream<List<ProcedimentoModel>> carregarProcedimentos(String idUsuario) {
     return _service.carregarProcedimentos(idUsuario);
   }
 }
