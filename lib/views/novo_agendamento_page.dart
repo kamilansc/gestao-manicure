@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
-import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 
 
@@ -53,91 +52,160 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.55,
-          decoration: const BoxDecoration(
-            color: Color(0xFFFFFBEF),
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(25),
-            ),
-          ),
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  'Escolha os procedimentos',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.55,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(25),
                 ),
               ),
-
-              Expanded(
-                child: StreamBuilder<List<ProcedimentoModel>>(
-                  stream: _procedimentoController.carregarProcedimentos(
-                    idUsuario,
+              child: Column(
+                children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Escolha os procedimentos',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF392B36),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                          color: const Color(0xFF8D7882),
+                        ),
+                      ],
+                    ),
                   ),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return const Center(
-                        child: Text('Erro ao carregar procedimentos.'),
-                      );
-                    }
+                  const Divider(
+                    color: Color(0xFFE9DDE1),
+                    thickness: 0.8,
+                    height: 1,
+                  ),
 
-                    if (snapshot.connectionState ==
-                        ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
-                      );
-                    }
+                  Expanded(
+                    child: StreamBuilder<List<ProcedimentoModel>>(
+                      stream: _procedimentoController.carregarProcedimentos(
+                        idUsuario,
+                      ),
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return const Center(
+                            child: Text('Erro ao carregar procedimentos.'),
+                          );
+                        }
 
-                    final procedimentos = snapshot.data ?? [];
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
 
-                    if (procedimentos.isEmpty) {
-                      return const Center(
-                        child: Text('Nenhum procedimento cadastrado.'),
-                      );
-                    }
+                        final procedimentos = snapshot.data ?? [];
 
-                    return ListView.builder(
-                      itemCount: procedimentos.length,
-                      itemBuilder: (context, index) {
-                        final procedimento = procedimentos[index];
-                        final id = procedimento.id!;
+                        if (procedimentos.isEmpty) {
+                          return const Center(
+                            child: Text('Nenhum procedimento cadastrado.'),
+                          );
+                        }
 
-                        final selecionado =
-                            procedimentosSelecionados.containsKey(id);
+                        return ListView.builder(
+                          itemCount: procedimentos.length,
+                          itemBuilder: (context, index) {
+                            final procedimento = procedimentos[index];
+                            final id = procedimento.id!;
 
-                        return ListTile(
-                          title: Text(procedimento.descricao),
-                          subtitle: Text(
-                            'R\$ ${procedimento.preco.toStringAsFixed(2)}',
-                          ),
-                          trailing: Icon(
-                            selecionado
-                                ? Icons.check_circle
-                                : Icons.add_circle_outline,
-                            color: const Color.fromARGB(255, 252, 108, 133),
-                          ),
-                          onTap: () {
-                            setState(() {
-                              if (selecionado) {
-                                procedimentosSelecionados.remove(id);
-                              } else {
-                                procedimentosSelecionados[id] = procedimento;
-                              }
-                            });
+                            final selecionado =
+                                procedimentosSelecionados.containsKey(id);
+
+                            return InkWell(
+                              onTap: () {
+                                setState(() {
+                                  if (selecionado) {
+                                    procedimentosSelecionados.remove(id);
+                                  } else {
+                                    procedimentosSelecionados[id] = procedimento;
+                                  }
+                                });
+
+                                setModalState(() {});
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 13,
+                                ),
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: Color(0xFFF0E5E8),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            procedimento.descricao,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color: Color(0xFF392B36),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            '${procedimento.duracaoEstimada} min',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF93858D),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      'R\$ ${procedimento.preco.toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFFB94D68),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Icon(
+                                      selecionado
+                                          ? Icons.check_circle
+                                          : Icons.add_circle_outline,
+                                      color: const Color(0xFFFC6C85),
+                                      size: 22,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
                         );
                       },
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -176,35 +244,16 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
       return;
     }
 
-    final itensProcedimentos = procedimentosSelecionados.values.map((p) {
-      return ItemProcedimentoAtendimento(
-        idProcedimento: p.id!,
-        descricao: p.descricao,
-        valorAplicado: p.preco,
-      );
-    }).toList();
-
-    final usuario = _authController.usuarioAtual;
-    if (usuario == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Você precisa estar logado para criar um agendamento.'),
-        ),
-      );
-      return;
-    }
-
-    final atendimento = AtendimentoModel(
-      idUsuario: usuario.uid,
-      nomeCliente: _nomeController.text.trim(),
-      enderecoCliente: _enderecoController.text.trim(),
-      data: dataHorario,
-      duracaoEstimada: 60,
-      procedimentos: itensProcedimentos,
-    );
+    final usuario = _authController.usuarioAtual!;
 
     try {
-      await _atendimentoController.adicionarAtendimento(atendimento);
+      await _atendimentoController.criarAgendamento(
+        idUsuario: usuario.uid,
+        nomeCliente: _nomeController.text.trim(),
+        enderecoCliente: _enderecoController.text.trim(),
+        dataHorario: dataHorario,
+        procedimentos: procedimentosSelecionados.values.toList(),
+      );
 
       if (!mounted) return;
 
@@ -228,7 +277,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFFFFBEF),
+        color: Colors.white,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(25),
           ),
@@ -333,19 +382,39 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                         ),
                         TextFormField(
                           controller: _dataController,
+                          readOnly: true,
                           decoration: InputDecoration(
-                            hintText: '30/11/2026',
+                            hintText: 'Ex: 01/01/2027',
+                            suffixIcon: const Icon(Icons.calendar_month, size: 20),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(
-                              color: Color.fromARGB(255, 252, 108, 133), // Tom de rosa
-                              width: 2.0, // Espessura da borda ao focar
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Color.fromARGB(255, 252, 108, 133),
+                                width: 2.0,
+                              ),
                             ),
                           ),
-                          ),
+                          onTap: () async {
+                            final DateTime? dataEscolhida = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime.now(),
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                            );
+
+                            if (dataEscolhida != null) {
+                              final dia = dataEscolhida.day.toString().padLeft(2, '0');
+                              final mes = dataEscolhida.month.toString().padLeft(2, '0');
+                              final ano = dataEscolhida.year.toString();
+
+                              setState(() {
+                                _dataController.text = '$dia/$mes/$ano';
+                              });
+                            }
+                          },
                         ),
                       ],
                     )
@@ -367,7 +436,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           controller: _horarioController,
                           readOnly: true,
                           decoration: InputDecoration(
-                            hintText: '14:30',
+                            hintText: 'Ex:14:30',
                             suffixIcon: const Icon(Icons.access_time, size: 20),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
