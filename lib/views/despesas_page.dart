@@ -53,10 +53,7 @@ class _DespesasPageState extends State<DespesasPage> {
   }
 
   Widget _conteudo(List<DespesaModel> despesas) {
-    final total = despesas.fold<double>(
-      0,
-      (soma, despesa) => soma + despesa.valor,
-    );
+    final total = _controller.calcularTotal(despesas);
 
     return SafeArea(
       child: Padding(

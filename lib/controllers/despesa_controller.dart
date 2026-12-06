@@ -15,4 +15,8 @@ class DespesaController {
       fim: fim,
     );
   }
+
+  double calcularTotal(List<DespesaModel> despesas) {
+    return despesas.fold<double>(0, (soma, despesa) => soma + despesa.valor);
+  }
 }
