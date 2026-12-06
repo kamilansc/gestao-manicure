@@ -1,24 +1,15 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:gestao_manicure/models/procedimento_model.dart';
+import '../models/procedimento_model.dart';
+import '../services/procedimento_service.dart';
 
 class ProcedimentoController {
-  final CollectionReference procedimentos = FirebaseFirestore.instance
-      .collection('procedimentos');
+  final ProcedimentoService _service = ProcedimentoService();
 
-  Stream<List<ProcedimentoModel>> carregarProcedimentos(String idUsuario) {
-    return procedimentos
-        .where('ativo', isEqualTo: true)
-        .where('id_usuario', isEqualTo: idUsuario)
-        .orderBy('descricao')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => ProcedimentoModel.fromFirestore(doc))
-              .toList(),
-        );
+  Stream<List<ProcedimentoModel>> carregarProcedimentos(
+    String idUsuario,
+  ) {
+    return _service.carregarProcedimentos(idUsuario);
   }
 }
-
 // Future<void> adicionarProcedimentoTeste() async {
 //   final procedimento = ProcedimentoModel(
 //     descricao: 'Spá dos pés',
