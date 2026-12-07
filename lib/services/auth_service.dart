@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+enum tipoAutenticacao { login, cadastro }
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
@@ -28,7 +30,7 @@ class AuthService {
       await credencial.user?.updateDisplayName(nome.trim());
       await credencial.user?.reload();
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_mensagemFirebase(e.code));
+      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.cadastro));
     }
   }
 
@@ -52,7 +54,21 @@ class AuthService {
       if (e.code == GoogleSignInExceptionCode.canceled) return false;
       throw AuthException('Erro ao entrar com o Google. Tente novamente.');
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_mensagemFirebase(e.code));
+      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.cadastro));
+    }
+  }
+
+  Future<void> entrarComEmail({
+    required String email,
+    required String senha,
+  }) async {
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: senha,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.login));
     }
   }
 
@@ -63,15 +79,25 @@ class AuthService {
     }
   }
 
-  String _mensagemFirebase(String codigo) => switch (codigo) {
+  // o parametro tipoAutenticação recebe um enum (login, cadastro) para modificar
+  // a mensagem genérica conforme o tipo de operação.
+  String _mensagemFirebase(String codigo, tipoAutenticacao) => switch (codigo) {
     'email-already-in-use' => 'Este e-mail já está cadastrado.',
     'invalid-email' => 'E-mail inválido.',
+
+    'invalid-credential' ||
+    'user-not-found' ||
+    'wrong-password' => 'E-mail ou senha incorretos.',
+
     'weak-password' => 'A senha deve ter pelo menos 6 caracteres.',
     'operation-not-allowed' => 'Este tipo de cadastro não está habilitado.',
     'account-exists-with-different-credential' =>
       'Já existe uma conta com este e-mail usando outro método de acesso.',
     'network-request-failed' => 'Sem conexão com a internet.',
-    _ => 'Não foi possível concluir o cadastro. Tente novamente.',
+    _ =>
+      tipoAutenticacao == tipoAutenticacao.login
+          ? 'Não foi possível fazer o login.'
+          : 'Não foi possível concluir o cadastro. Tente novamente.',
   };
 }
 
