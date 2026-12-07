@@ -32,6 +32,45 @@ class AtendimentoController {
       (total, procedimento) => total + procedimento.duracaoEstimada,
     );
 
+    final inicioNovo = dataHorario;
+    final fimNovo = inicioNovo.add(
+      Duration(minutes: duracaoTotal),
+    );
+
+    final inicioDia = DateTime(
+      dataHorario.year,
+      dataHorario.month,
+      dataHorario.day,
+    );
+
+    final fimDia = inicioDia.add(const Duration(days: 1));
+
+    final atendimentosDoDia = await _service.buscarAtendimentosDoDia(
+      idUsuario: idUsuario,
+      inicio: inicioDia,
+      fim: fimDia,
+    );
+
+    final existeConflito = atendimentosDoDia.any((atendimento) {
+      if (atendimento.status == 'cancelado') {
+        return false;
+      }
+
+      final inicioExistente = atendimento.data;
+      final fimExistente = inicioExistente.add(
+        Duration(minutes: atendimento.duracaoEstimada),
+      );
+
+      return inicioNovo.isBefore(fimExistente) &&
+          fimNovo.isAfter(inicioExistente);
+    });
+
+    if (existeConflito) {
+      throw Exception(
+        'Horário não disponível.',
+      );
+    }
+
     final agora = DateTime.now();
 
     final agoraSemSegundos = DateTime(
@@ -68,7 +107,5 @@ class AtendimentoController {
 
   }
 
-  Future<void> adicionarAtendimento(AtendimentoModel atendimento) async {
-    await _service.adicionarAtendimento(atendimento);
-  }
+
 }

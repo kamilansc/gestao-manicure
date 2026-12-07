@@ -27,6 +27,22 @@ class AtendimentoService {
         );
   }
 
+  Future<List<AtendimentoModel>> buscarAtendimentosDoDia({
+    required String idUsuario,
+    required DateTime inicio,
+    required DateTime fim,
+  }) async {
+    final snapshot = await _atendimentos
+        .where('id_usuario', isEqualTo: idUsuario)
+        .where('data', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
+        .where('data', isLessThan: Timestamp.fromDate(fim))
+        .get();
+
+    return snapshot.docs
+        .map((doc) => AtendimentoModel.fromFirestore(doc))
+        .toList();
+  }
+
   Future<void> adicionarAtendimento(AtendimentoModel atendimento) async {
     await _atendimentos.add(atendimento.toMap());
   }
