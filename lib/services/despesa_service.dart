@@ -24,4 +24,8 @@ class DespesaService {
               .toList(),
         );
   }
+
+  Future<void> adicionarDespesa(DespesaModel despesa) async {
+    await _despesas.add(despesa.toMap());
+  }
 }

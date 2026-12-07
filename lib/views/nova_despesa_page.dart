@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/auth_controller.dart';
+import '../controllers/despesa_controller.dart';
+
 class NovaDespesaPage extends StatefulWidget {
   const NovaDespesaPage({super.key});
 
@@ -19,8 +22,61 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
   final TextEditingController _categoriaController = TextEditingController();
   final TextEditingController _valorController = TextEditingController();
   final TextEditingController _dataController = TextEditingController();
+  final DespesaController _despesaController = DespesaController();
+  final AuthController _authController = AuthController();
 
+  bool _salvando = false;
   DateTime? _dataSelecionada;
+  Future<void> _salvarDespesa() async {
+    if (_salvando) return;
+
+    final formularioValido = _formKey.currentState!.validate();
+    if (!formularioValido) return;
+
+    final usuario = _authController.usuarioAtual!;
+
+    final valor = double.parse(
+      _valorController.text.trim().replaceAll(',', '.'),
+    );
+
+    setState(() {
+      _salvando = true;
+    });
+
+    try {
+      await _despesaController.adicionarDespesa(
+        idUsuario: usuario.uid,
+        descricao: _descricaoController.text,
+        categoria: _categoriaController.text,
+        valor: valor,
+        data: _dataSelecionada!,
+      );
+    } catch (erro) {
+      if (!mounted) return;
+
+      setState(() {
+        _salvando = false;
+      });
+
+      final mensagem = erro is ArgumentError
+          ? erro.message.toString()
+          : 'Não foi possível salvar a despesa. Tente novamente.';
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensagem)));
+      return;
+    }
+
+    if (!mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    Navigator.pop(context);
+
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Despesa salva com sucesso!')),
+    );
+  }
 
   @override
   void dispose() {
@@ -251,7 +307,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                     Expanded(
                       flex: 2,
                       child: ElevatedButton(
-                        onPressed: null,
+                        onPressed: _salvando ? null : _salvarDespesa,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: corRosa,
                           foregroundColor: Colors.white,
@@ -261,10 +317,19 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'Salvar despesa',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
+                        child: _salvando
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Salvar despesa',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                       ),
                     ),
                   ],
