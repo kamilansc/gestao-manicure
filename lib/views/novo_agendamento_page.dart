@@ -4,7 +4,6 @@ import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 
-
 class NovoAgendamentoPage extends StatefulWidget {
   const NovoAgendamentoPage({super.key});
 
@@ -19,7 +18,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   final TextEditingController _dataController = TextEditingController();
   final TextEditingController _enderecoController = TextEditingController();
   final AtendimentoController _atendimentoController = AtendimentoController();
-  final AuthController _authController = AuthController();
 
   final ProcedimentoController _procedimentoController =
       ProcedimentoController();
@@ -29,6 +27,12 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   // Recebe o usuário para, posteriormente, na invocação da função,
   // passar o idUsuario logado
   late final idUsuario;
+
+  String? _erroNome;
+  String? _erroData;
+  String? _erroHorario;
+  String? _erroEndereco;
+  String? _erroProcedimentos;
   
   @override
   void initState() {
@@ -232,26 +236,48 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   Future<void> criarAgendamento() async {
     final dataHorario = obterDataHorario();
 
-    if (_nomeController.text.trim().isEmpty ||
-        _enderecoController.text.trim().isEmpty ||
-        dataHorario == null ||
-        procedimentosSelecionados.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preencha todos os campos e selecione um procedimento.'),
-        ),
-      );
+    setState(() {
+      _erroNome = _nomeController.text.trim().isEmpty
+          ? 'Por favor, insira o nome da cliente.'
+          : null;
+
+      _erroEndereco = _enderecoController.text.trim().isEmpty
+          ? 'Por favor, insira o endereço do atendimento.'
+          : null;
+
+      _erroData = _dataController.text.isEmpty
+          ? 'Por favor, selecione uma data.'
+          : null;
+
+      _erroHorario = _horarioController.text.isEmpty
+          ? 'Por favor, selecione um horário.'
+          : null;
+
+      _erroProcedimentos = procedimentosSelecionados.isEmpty
+          ? 'Por favor, selecione pelo menos um procedimento.'
+          : null;
+
+      if (dataHorario == null && _erroData == null && _erroHorario == null) {
+        _erroData = 'Data ou horário inválido.';
+      }
+    });
+
+    if (_erroNome != null ||
+        _erroEndereco != null ||
+        _erroData != null ||
+        _erroHorario != null ||
+        _erroProcedimentos != null) {
       return;
     }
 
-    final usuario = _authController.usuarioAtual!;
+    final dataHorarioValida = dataHorario!;
 
     try {
       await _atendimentoController.criarAgendamento(
-        idUsuario: usuario.uid,
+        idUsuario: idUsuario,
         nomeCliente: _nomeController.text.trim(),
         enderecoCliente: _enderecoController.text.trim(),
-        dataHorario: dataHorario,
+        dataHorario: dataHorarioValida,
         procedimentos: procedimentosSelecionados.values.toList(),
       );
 
@@ -267,9 +293,9 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao criar agendamento: $e')),
-      );
+      setState(() {
+        _erroHorario = e.toString().replaceFirst('Exception: ', '');      
+      });
     }
   }
 
@@ -366,6 +392,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                 ),
               ),
 
+              if (_erroNome != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  _erroNome!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+
               const SizedBox(height: 15),
                   
               Row(
@@ -416,6 +453,16 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             }
                           },
                         ),
+                        if (_erroData != null) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            _erroData!,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ],
                     )
                   ),
@@ -461,9 +508,19 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                 _horarioController.text = '$hora:$minuto';
                               });
                             }
-                          },
-                              
-                        )
+                          },   
+                        ),
+
+                        if (_erroHorario != null) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            _erroHorario!,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   )
@@ -492,6 +549,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                   ),
                 ),
               ),
+
+              if (_erroEndereco != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  _erroEndereco!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 20),
 
@@ -532,6 +600,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                   ),
                 ),
               ),
+
+              if (_erroProcedimentos != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  _erroProcedimentos!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
 
               if (procedimentosSelecionados.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -606,7 +685,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                     ),
                   ),
 
-                  const SizedBox(width: 10),
 
                   Expanded(
                     flex: 2,
