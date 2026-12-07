@@ -5,6 +5,7 @@ import '../models/despesa_model.dart';
 import '../widgets/cabecalho.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/despesa_controller.dart';
+import 'nova_despesa_page.dart';
 
 class DespesasPage extends StatefulWidget {
   const DespesasPage({super.key});
@@ -64,7 +65,13 @@ class _DespesasPageState extends State<DespesasPage> {
               rotulo: 'MÊS ATUAL',
               titulo: 'Gastos & Materiais',
               dicaBotao: 'Adicionar despesa',
-              onAdicionar: () {},
+              onAdicionar: () {
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (context) => const NovaDespesaPage(),
+                );
+              },
             ),
             const SizedBox(height: 20),
             _resumoDoMes(total),
