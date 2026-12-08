@@ -3,6 +3,7 @@ import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/widgets/endereco_atendimento.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
+import 'package:gestao_manicure/views/confirmacao_atendimento_page.dart';
 import 'package:gestao_manicure/views/novo_agendamento_page.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
@@ -349,7 +350,15 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
               ),
               if (atendimento.status == 'agendado')
                 FilledButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) =>
+                          ConfirmacaoAtendimentoPage(atendimento: atendimento),
+                    );
+                  },
                   style: FilledButton.styleFrom(
                     backgroundColor: corRoxo,
                     foregroundColor: Colors.white,
@@ -358,7 +367,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                     ),
                     textStyle: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  child: const Text('Concluído'),
+                  child: const Text('Concluir'),
                 ),
             ],
           ),
