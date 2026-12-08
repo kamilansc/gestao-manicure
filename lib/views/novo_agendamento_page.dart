@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:gestao_manicure/widgets/campo_endereco.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
@@ -22,11 +24,13 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   final ProcedimentoController _procedimentoController =
       ProcedimentoController();
 
+  GeoPoint? _localizacaoSelecionada;
+
   final Map<String, ProcedimentoModel> procedimentosSelecionados = {};
 
   // Recebe o usuário para, posteriormente, na invocação da função,
   // passar o idUsuario logado
-  late final idUsuario;
+  late final String idUsuario;
 
   String? _erroNome;
   String? _erroData;
@@ -277,6 +281,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
         idUsuario: idUsuario,
         nomeCliente: _nomeController.text.trim(),
         enderecoCliente: _enderecoController.text.trim(),
+        localizacao: _localizacaoSelecionada,
         dataHorario: dataHorarioValida,
         procedimentos: procedimentosSelecionados.values.toList(),
       );
@@ -532,22 +537,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                 'Endereço do atendimento',
                 style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
               ),
-              TextFormField(
+              CampoEndereco(
                 controller: _enderecoController,
-                decoration: InputDecoration(
-                  hintText: 'Rua, número, bairro(Teresina - PI)',
-                  prefixIcon: const Icon(Icons.location_on_outlined,color:  Color.fromARGB(255, 252, 108, 133)),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Color.fromARGB(255, 252, 108, 133), 
-                      width: 2.0,
-                    ),
-                  ),
-                ),
+                onLocalizacaoAlterada: (localizacao) {
+                  _localizacaoSelecionada = localizacao;
+                },
               ),
 
               if (_erroEndereco != null) ...[
@@ -685,6 +679,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                     ),
                   ),
 
+
+                  const SizedBox(width: 10),
 
                   Expanded(
                     flex: 2,

@@ -2,6 +2,8 @@ import '../models/atendimento_model.dart';
 import '../models/procedimento_model.dart';
 import '../services/atendimento_service.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class AtendimentoController {
   final AtendimentoService _service = AtendimentoService();
 
@@ -21,21 +23,20 @@ class AtendimentoController {
   }
 
   Future<void> criarAgendamento({
-  required String idUsuario,
-  required String nomeCliente,
-  required String enderecoCliente,
-  required DateTime dataHorario,
-  required List<ProcedimentoModel> procedimentos,}) async {
-    
+    required String idUsuario,
+    required String nomeCliente,
+    required String enderecoCliente,
+    GeoPoint? localizacao,
+    required DateTime dataHorario,
+    required List<ProcedimentoModel> procedimentos,
+  }) async {
     final duracaoTotal = procedimentos.fold(
       0,
       (total, procedimento) => total + procedimento.duracaoEstimada,
     );
 
     final inicioNovo = dataHorario;
-    final fimNovo = inicioNovo.add(
-      Duration(minutes: duracaoTotal),
-    );
+    final fimNovo = inicioNovo.add(Duration(minutes: duracaoTotal));
 
     final inicioDia = DateTime(
       dataHorario.year,
@@ -66,9 +67,7 @@ class AtendimentoController {
     });
 
     if (existeConflito) {
-      throw Exception(
-        'Horário não disponível.',
-      );
+      throw Exception('Horário não disponível.');
     }
 
     final agora = DateTime.now();
@@ -81,8 +80,7 @@ class AtendimentoController {
       agora.minute,
     );
 
-    final atendimentoConcluido =
-        dataHorario.isBefore(agoraSemSegundos);
+    final atendimentoConcluido = dataHorario.isBefore(agoraSemSegundos);
 
     final itensProcedimentos = procedimentos.map((p) {
       return ItemProcedimentoAtendimento(
@@ -97,6 +95,7 @@ class AtendimentoController {
       idUsuario: idUsuario,
       nomeCliente: nomeCliente,
       enderecoCliente: enderecoCliente,
+      localizacao: localizacao,
       data: dataHorario,
       duracaoEstimada: duracaoTotal,
       status: atendimentoConcluido ? 'concluido' : 'agendado',
@@ -104,8 +103,5 @@ class AtendimentoController {
     );
 
     await _service.adicionarAtendimento(atendimento);
-
   }
-
-
 }

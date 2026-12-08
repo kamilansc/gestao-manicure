@@ -39,6 +39,10 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   firebase_auth: ^7.1.0
   google_sign_in: ^7.2.0
+  google_maps_flutter: ^2.20.1
+  url_launcher: ^6.3.3
+  flutter_google_places_sdk: ^0.4.3
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:
@@ -91,3 +95,5 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+dependency_overrides:
+  flutter_google_places_sdk_android: 0.2.1
