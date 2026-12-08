@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/despesa_controller.dart';
+import '../widgets/snackbar_mensagem.dart';
 
 class NovaDespesaPage extends StatefulWidget {
   const NovaDespesaPage({super.key});
@@ -63,7 +64,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           : 'Não foi possível salvar a despesa. Tente novamente.';
 
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(mensagem)));
+          .showSnackBar(snackBarErro(mensagem));
       return;
     }
 
@@ -74,7 +75,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     Navigator.pop(context);
 
     messenger.showSnackBar(
-      const SnackBar(content: Text('Despesa salva com sucesso!')),
+      snackBarSucesso('Despesa salva com sucesso!'),
     );
   }
 

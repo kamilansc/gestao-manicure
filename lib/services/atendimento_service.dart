@@ -46,4 +46,16 @@ class AtendimentoService {
   Future<void> adicionarAtendimento(AtendimentoModel atendimento) async {
     await _atendimentos.add(atendimento.toMap());
   }
+
+  Future<void> confirmarAtendimento({
+    required String idAtendimento,
+    required List<ItemProcedimentoAtendimento> procedimentos,
+    required double valorRecebido,
+  }) async {
+    await _atendimentos.doc(idAtendimento).update({
+      'status': 'concluido',
+      'valor_recebido': valorRecebido,
+      'procedimentos': procedimentos.map((item) => item.toMap()).toList(),
+    });
+  }
 }

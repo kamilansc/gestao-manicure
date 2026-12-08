@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 enum _TipoCadastro { email, google }
 
@@ -67,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
     } on AuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.mensagem)));
+          .showSnackBar(snackBarErro(e.mensagem));
     } finally {
       if (mounted) setState(() => _cadastroEmAndamento = null);
     }

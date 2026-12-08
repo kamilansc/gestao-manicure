@@ -5,6 +5,7 @@ import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoAgendamentoPage extends StatefulWidget {
   const NovoAgendamentoPage({super.key});
@@ -291,9 +292,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
       Navigator.pop(context);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Agendamento criado com sucesso!'),
-        ),
+        snackBarSucesso('Agendamento criado com sucesso!'),
       );
     } catch (e) {
       if (!mounted) return;

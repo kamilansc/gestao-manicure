@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import 'mapa_atendimento.dart';
+import 'snackbar_mensagem.dart';
 import '../utils/resumir_endereco.dart';
 
 class EnderecoAtendimento extends StatelessWidget {
@@ -19,9 +20,7 @@ class EnderecoAtendimento extends StatelessWidget {
 
     if (coordenadas == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Este atendimento não tem localização cadastrada.'),
-        ),
+        snackBarErro('Este atendimento não tem localização cadastrada.'),
       );
       return;
     }
