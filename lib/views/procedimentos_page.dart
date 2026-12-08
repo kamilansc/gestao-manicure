@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
+import 'package:gestao_manicure/views/novo_procedimento_page.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
@@ -54,7 +55,27 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                     rotulo: 'CATÁLOGO',
                     titulo: 'Meus Procedimentos',
                     dicaBotao: 'Adicionar procedimento',
-                    onAdicionar: () {},
+                    onAdicionar: () => showDialog(
+                      barrierDismissible: false,
+                      context: context,
+                      builder: (context) {
+                        return Dialog(
+                          backgroundColor: Colors.white,
+                          insetPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 24,
+                          ),
+
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight:
+                                  MediaQuery.of(context).size.height * 0.9,
+                            ),
+                            child: const NovoProcedimentoPage(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 14),
                   _constroiCampoDeBusca(),
@@ -149,7 +170,6 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                       mensagem: 'Nenhum procedimento cadastrado.',
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.all(4),
                       itemCount: procedimentos.length,
                       itemBuilder: (context, index) =>
                           CardProcedimento(procedimento: procedimentos[index]),
@@ -188,12 +208,12 @@ class CardProcedimento extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: corRosaClaro),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
         boxShadow: [
           BoxShadow(
-            color: corRosaClaro.withValues(alpha: 0.85),
-            blurRadius: 0,
-            offset: const Offset(-3, 0.20),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
