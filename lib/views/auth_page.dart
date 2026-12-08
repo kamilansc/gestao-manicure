@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/widgets/campo_auth.dart';
+import 'package:gestao_manicure/widgets/indicador_carregando.dart';
 
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
@@ -189,7 +190,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         child: _loginEmAndamento
-                            ? _indicadorCarregando(Colors.white)
+                            ? indicadorCarregando(Colors.white)
                             : const Text('Entrar'),
                       ),
                     ],
@@ -383,7 +384,7 @@ class _CadastroPageState extends State<CadastroPage> {
                             ),
                           ),
                           child: _cadastroEmAndamento == _TipoCadastro.email
-                              ? _indicadorCarregando(Colors.white)
+                              ? indicadorCarregando(Colors.white)
                               : const Text('Cadastrar'),
                         ),
                       ],
@@ -421,7 +422,7 @@ class _CadastroPageState extends State<CadastroPage> {
                     ),
                   ),
                   child: _cadastroEmAndamento == _TipoCadastro.google
-                      ? _indicadorCarregando(corMelancia)
+                      ? indicadorCarregando(corMelancia)
                       : const Text('Entrar com o Google'),
                 ),
               ],
@@ -432,9 +433,3 @@ class _CadastroPageState extends State<CadastroPage> {
     );
   }
 }
-
-Widget _indicadorCarregando(Color cor) => SizedBox(
-  width: 20,
-  height: 20,
-  child: CircularProgressIndicator(color: cor, strokeWidth: 2.5),
-);
