@@ -37,6 +37,8 @@ class AtendimentoModel {
   final String idUsuario;
   final String nomeCliente;
   final String enderecoCliente;
+  // Endereços manuais e atendimentos antigos podem não ter coordenadas.
+  final GeoPoint? localizacao;
   final DateTime data;
   final int duracaoEstimada;
   final String status; // 'agendado', 'concluido', 'cancelado'
@@ -48,6 +50,7 @@ class AtendimentoModel {
     required this.idUsuario,
     required this.nomeCliente,
     required this.enderecoCliente,
+    this.localizacao,
     required this.data,
     required this.duracaoEstimada,
     this.status = 'agendado',
@@ -65,6 +68,7 @@ class AtendimentoModel {
       'id_usuario': idUsuario,
       'nome_cliente': nomeCliente,
       'endereco_cliente': enderecoCliente,
+      'localizacao': localizacao,
       'data': Timestamp.fromDate(data),
       'duracao_estimada': duracaoEstimada,
       'status': status,
@@ -82,6 +86,7 @@ class AtendimentoModel {
       idUsuario: dataMap['id_usuario'] ?? '',
       nomeCliente: dataMap['nome_cliente'] ?? '',
       enderecoCliente: dataMap['endereco_cliente'] ?? '',
+      localizacao: dataMap['localizacao'] as GeoPoint?,
       data: (dataMap['data'] as Timestamp).toDate(),
       duracaoEstimada: (dataMap['duracao_estimada'] ?? 0).toInt(),
       status: dataMap['status'] ?? 'agendado',

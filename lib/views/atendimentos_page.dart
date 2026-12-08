@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/endereco_atendimento.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/views/novo_agendamento_page.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
@@ -311,28 +312,9 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
           ),
           const SizedBox(height: 10),
 
-          // Endereço
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.location_on_outlined, size: 18, color: corMelancia),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    atendimento.enderecoCliente,
-                    style: TextStyle(color: Colors.grey.shade700),
-                  ),
-                ),
-              ],
-            ),
+          EnderecoAtendimento(
+            endereco: atendimento.enderecoCliente,
+            localizacao: atendimento.localizacao,
           ),
           const SizedBox(height: 12),
           Divider(height: 1, color: Colors.grey.shade200),

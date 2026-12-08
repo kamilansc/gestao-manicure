@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,15 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+// O mapa nativo usa a mesma fonte de chave enviada ao Dart por --dart-define-from-file.
+val envFile = rootProject.file("../env.json")
+check(envFile.isFile) {
+    "Crie env.json na raiz do projeto usando env.example.json como modelo."
+}
+val env = JsonSlurper().parse(envFile) as Map<*, *>
+val mapsApiKey = (env["GOOGLE_API_KEY"] as? String)
+    ?.takeIf { it.isNotBlank() }
+    ?: error("Defina GOOGLE_API_KEY em env.json.")
 
 android {
     namespace = "br.com.kamilansc.gestao_manicure"
@@ -30,6 +41,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
