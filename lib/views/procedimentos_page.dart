@@ -3,7 +3,9 @@ import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/views/novo_procedimento_page.dart';
+import 'package:gestao_manicure/widgets/botao_acao.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
+import 'package:gestao_manicure/widgets/divisor_pontilhado.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
 class ProcedimentosPage extends StatefulWidget {
@@ -231,13 +233,7 @@ class CardProcedimento extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            SizedBox(
-              height: 1,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _DivisorPontilhadoPainter(corRosaClaro),
-              ),
-            ),
+            DivisorPontilhado(color: corRosaClaro),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -271,12 +267,18 @@ class CardProcedimento extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                _botaoAcao(Icons.edit, corLilas, 'Editar'),
+                BotaoAcao(
+                  icone: Icons.edit,
+                  cor: corLilas,
+                  dica: 'Editar',
+                  onPressed: () {},
+                ),
                 const SizedBox(width: 10),
-                _botaoAcao(
-                  Icons.delete_outline,
-                  const Color(0xFFD83C58),
-                  'Excluir',
+                BotaoAcao(
+                  icone: Icons.delete_outline,
+                  cor: const Color(0xFFD83C58),
+                  dica: 'Excluir',
+                  onPressed: () {},
                 ),
               ],
             ),
@@ -285,53 +287,4 @@ class CardProcedimento extends StatelessWidget {
       ),
     );
   }
-
-  Widget _botaoAcao(IconData icone, Color cor, String dica) {
-    return SizedBox(
-      width: 36,
-      height: 36,
-      child: IconButton(
-        tooltip: dica,
-        onPressed: () {},
-        padding: EdgeInsets.zero,
-        iconSize: 21,
-        style: IconButton.styleFrom(
-          foregroundColor: cor,
-          backgroundColor: cor.withValues(alpha: 0.1),
-          side: BorderSide(color: cor.withValues(alpha: 0.25)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-        ),
-        icon: Icon(icone),
-      ),
-    );
-  }
-}
-
-class _DivisorPontilhadoPainter extends CustomPainter {
-  const _DivisorPontilhadoPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const dashWidth = 4.0;
-    const dashGap = 3.0;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1
-      ..strokeCap = StrokeCap.round;
-
-    for (double x = 0; x < size.width; x += dashWidth + dashGap) {
-      final endX = (x + dashWidth).clamp(0.0, size.width);
-      canvas.drawLine(
-        Offset(x, size.height / 2),
-        Offset(endX, size.height / 2),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DivisorPontilhadoPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

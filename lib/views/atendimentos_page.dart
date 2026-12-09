@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/divisor_pontilhado.dart';
 import 'package:gestao_manicure/widgets/endereco_atendimento.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/views/confirmacao_atendimento_page.dart';
 import 'package:gestao_manicure/views/novo_agendamento_page.dart';
+import 'package:gestao_manicure/widgets/botao_acao.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class AtendimentosPage extends StatefulWidget {
   const AtendimentosPage({super.key});
@@ -19,6 +22,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   String get _data => _dataHoje();
   final Color corMelancia = Color.fromARGB(255, 252, 108, 133);
   final Color corRoxo = Color.fromARGB(255, 155, 123, 234);
+  final Color corRosaClaro = const Color.fromARGB(255, 240, 227, 233);
 
   final AtendimentoController _controller = AtendimentoController();
   late final Stream<List<AtendimentoModel>> _atendimentosStream;
@@ -73,6 +77,62 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   String _formatarValor(double valor) =>
       'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
 
+  void _editarAtendimento(AtendimentoModel atendimento) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => NovoAgendamentoPage(atendimento: atendimento),
+    );
+  }
+
+  Future<void> _confirmarExclusao(AtendimentoModel atendimento) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Excluir atendimento'),
+        content: Text(
+          'Deseja excluir o atendimento de ${atendimento.nomeCliente} '
+          'às ${_formatarHora(atendimento.data)}? '
+          'Esta ação não pode ser desfeita.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmado != true || !mounted) return;
+
+    try {
+      await _controller.excluirAtendimento(atendimento.id!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarSucesso('Atendimento excluído com sucesso!'));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(snackBarErro('Não foi possível excluir o atendimento.'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,7 +175,16 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                       );
                     }
 
-                    final atendimentos = snapshot.data ?? [];
+                    // Agendados primeiro, concluídos por último; dentro de
+                    // cada grupo, por horário.
+                    final atendimentos = [...?snapshot.data]
+                      ..sort((a, b) {
+                        final porStatus = (a.status == 'concluido' ? 1 : 0)
+                            .compareTo(b.status == 'concluido' ? 1 : 0);
+                        return porStatus != 0
+                            ? porStatus
+                            : a.data.compareTo(b.data);
+                      });
                     final qtdAgendados = atendimentos
                         .where((a) => a.status == 'agendado')
                         .length;
@@ -205,7 +274,6 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   Widget _cardAtendimento(AtendimentoModel atendimento) {
     final (corStatus, fundoStatus, textoStatus) = switch (atendimento.status) {
       'concluido' => (Colors.green.shade700, Colors.green.shade50, 'Concluído'),
-      'cancelado' => (Colors.grey.shade700, Colors.grey.shade200, 'Cancelado'),
       _ => (Colors.orange.shade800, Colors.orange.shade50, 'Agendado'),
     };
 
@@ -318,10 +386,10 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
             localizacao: atendimento.localizacao,
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.grey.shade200),
+          DivisorPontilhado(color: corRosaClaro),
           const SizedBox(height: 12),
 
-          // Valor total + confirmar
+          // Valor total + ações
           Row(
             children: [
               Expanded(
@@ -348,7 +416,23 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                   ],
                 ),
               ),
-              if (atendimento.status == 'agendado')
+              if (atendimento.status != 'concluido') ...[
+                BotaoAcao(
+                  icone: Icons.edit,
+                  cor: corRoxo,
+                  dica: 'Editar',
+                  onPressed: () => _editarAtendimento(atendimento),
+                ),
+                const SizedBox(width: 10),
+              ],
+              BotaoAcao(
+                icone: Icons.delete_outline,
+                cor: const Color(0xFFD83C58),
+                dica: 'Excluir',
+                onPressed: () => _confirmarExclusao(atendimento),
+              ),
+              if (atendimento.status == 'agendado') ...[
+                const SizedBox(width: 10),
                 FilledButton(
                   onPressed: () {
                     showModalBottomSheet(
@@ -369,6 +453,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                   ),
                   child: const Text('Concluir'),
                 ),
+              ],
             ],
           ),
         ],

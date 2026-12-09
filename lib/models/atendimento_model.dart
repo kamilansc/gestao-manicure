@@ -37,7 +37,7 @@ class AtendimentoModel {
   final GeoPoint? localizacao;
   final DateTime data;
   final int duracaoEstimada;
-  final String status; // 'agendado', 'concluido', 'cancelado'
+  final String status; // 'agendado', 'concluido'
   final double? valorRecebido;
   final List<ItemProcedimentoAtendimento> procedimentos;
 

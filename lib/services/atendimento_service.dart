@@ -47,6 +47,14 @@ class AtendimentoService {
     await _atendimentos.add(atendimento.toMap());
   }
 
+  Future<void> atualizarAtendimento(AtendimentoModel atendimento) async {
+    await _atendimentos.doc(atendimento.id).update(atendimento.toMap());
+  }
+
+  Future<void> excluirAtendimento(String idAtendimento) async {
+    await _atendimentos.doc(idAtendimento).delete();
+  }
+
   Future<void> confirmarAtendimento({
     required String idAtendimento,
     required List<ItemProcedimentoAtendimento> procedimentos,

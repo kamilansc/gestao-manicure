@@ -5,10 +5,14 @@ import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/models/atendimento_model.dart';
 import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoAgendamentoPage extends StatefulWidget {
-  const NovoAgendamentoPage({super.key});
+  /// Quando informado, o formulário abre preenchido para edição.
+  final AtendimentoModel? atendimento;
+
+  const NovoAgendamentoPage({super.key, this.atendimento});
 
   @override
   State<NovoAgendamentoPage> createState() =>
@@ -38,11 +42,49 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   String? _erroHorario;
   String? _erroEndereco;
   String? _erroProcedimentos;
-  
+
+  bool get _editando => widget.atendimento != null;
+  bool _salvando = false;
+
   @override
   void initState() {
     super.initState();
     idUsuario = AuthController().usuarioAtual!.uid;
+
+    final atendimento = widget.atendimento;
+    if (atendimento != null) {
+      _preencherFormulario(atendimento);
+    }
+  }
+
+  void _preencherFormulario(AtendimentoModel atendimento) {
+    final data = atendimento.data;
+    _nomeController.text = atendimento.nomeCliente;
+    _enderecoController.text = atendimento.enderecoCliente;
+    _localizacaoSelecionada = atendimento.localizacao;
+    _dataController.text =
+        '${data.day.toString().padLeft(2, '0')}/'
+        '${data.month.toString().padLeft(2, '0')}/'
+        '${data.year}';
+    _horarioController.text = _atendimentoController.formatarHora(data);
+
+    _atendimentoController
+        .carregarProcedimentosParaEdicao(atendimento)
+        .then((procedimentos) {
+          if (!mounted) return;
+          setState(() {
+            for (final procedimento in procedimentos) {
+              procedimentosSelecionados[procedimento.id!] = procedimento;
+            }
+          });
+        })
+        .catchError((_) {
+          if (!mounted) return;
+          setState(() {
+            _erroProcedimentos =
+                'Não foi possível carregar os procedimentos do atendimento.';
+          });
+        });
   }
 
   @override
@@ -144,6 +186,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                   } else {
                                     procedimentosSelecionados[id] = procedimento;
                                   }
+                                  _erroProcedimentos = null;
                                 });
 
                                 setModalState(() {});
@@ -238,7 +281,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
     }
   }
 
-  Future<void> criarAgendamento() async {
+  Future<void> salvarAgendamento() async {
+    if (_salvando) return;
     final dataHorario = obterDataHorario();
 
     setState(() {
@@ -277,29 +321,49 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
     final dataHorarioValida = dataHorario!;
 
+    setState(() => _salvando = true);
+
     try {
-      await _atendimentoController.criarAgendamento(
-        idUsuario: idUsuario,
-        nomeCliente: _nomeController.text.trim(),
-        enderecoCliente: _enderecoController.text.trim(),
-        localizacao: _localizacaoSelecionada,
-        dataHorario: dataHorarioValida,
-        procedimentos: procedimentosSelecionados.values.toList(),
-      );
+      final atendimento = widget.atendimento;
+      if (atendimento != null) {
+        await _atendimentoController.atualizarAgendamento(
+          atendimentoOriginal: atendimento,
+          nomeCliente: _nomeController.text.trim(),
+          enderecoCliente: _enderecoController.text.trim(),
+          localizacao: _localizacaoSelecionada,
+          dataHorario: dataHorarioValida,
+          procedimentos: procedimentosSelecionados.values.toList(),
+        );
+      } else {
+        await _atendimentoController.criarAgendamento(
+          idUsuario: idUsuario,
+          nomeCliente: _nomeController.text.trim(),
+          enderecoCliente: _enderecoController.text.trim(),
+          localizacao: _localizacaoSelecionada,
+          dataHorario: dataHorarioValida,
+          procedimentos: procedimentosSelecionados.values.toList(),
+        );
+      }
 
       if (!mounted) return;
 
       Navigator.pop(context);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        snackBarSucesso('Agendamento criado com sucesso!'),
+        snackBarSucesso(
+          _editando
+              ? 'Agendamento atualizado com sucesso!'
+              : 'Agendamento criado com sucesso!',
+        ),
       );
     } catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _erroHorario = e.toString().replaceFirst('Exception: ', '');      
+        _erroHorario = e.toString().replaceFirst('Exception: ', '');
       });
+    } finally {
+      if (mounted) setState(() => _salvando = false);
     }
   }
 
@@ -330,8 +394,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'NOVO AGENDAMENTO',
+                      Text(
+                        _editando ? 'EDITAR AGENDAMENTO' : 'NOVO AGENDAMENTO',
                         style: TextStyle(
                           color: Color(0xFF9575CD),
                           fontSize: 13,
@@ -355,8 +419,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
                   const SizedBox(height: 2),
 
-                  const Text(
-                    'Agendar Cliente',
+                  Text(
+                    _editando ? 'Editar Atendimento' : 'Agendar Cliente',
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
@@ -441,7 +505,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           onTap: () async {
                             final DateTime? dataEscolhida = await showDatePicker(
                               context: context,
-                              initialDate: DateTime.now(),
+                              initialDate:
+                                  obterDataHorario() ?? DateTime.now(),
                               firstDate: DateTime(2000),
                               lastDate: DateTime(2100),
                             );
@@ -501,9 +566,12 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             ),
                           ),
                           onTap: () async {
+                            final dataHorarioAtual = obterDataHorario();
                             TimeOfDay? horaEscolhida = await showTimePicker(
                               context: context,
-                              initialTime: const TimeOfDay(hour: 10, minute: 0),
+                              initialTime: dataHorarioAtual != null
+                                  ? TimeOfDay.fromDateTime(dataHorarioAtual)
+                                  : const TimeOfDay(hour: 10, minute: 0),
                             );
                             if (horaEscolhida != null) {
                               final hora = horaEscolhida.hour.toString().padLeft(2, '0');
@@ -684,9 +752,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed:criarAgendamento,
+                      onPressed: _salvando ? null : salvarAgendamento,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFDF6B8B),
+                        disabledBackgroundColor: const Color(0xFFDF6B8B)
+                            .withValues(alpha: 0.6),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         elevation: 0,
@@ -694,12 +764,23 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Criar Agendamento',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      child: _salvando
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              _editando
+                                  ? 'Salvar Alterações'
+                                  : 'Criar Agendamento',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     ),
                   ),
                 ],

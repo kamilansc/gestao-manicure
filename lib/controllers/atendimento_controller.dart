@@ -42,20 +42,166 @@ class AtendimentoController {
     required DateTime dataHorario,
     required List<ProcedimentoModel> procedimentos,
   }) async {
-    final duracaoTotal = procedimentos.fold(
+    final duracaoTotal = _somarDuracao(procedimentos);
+
+    await _verificarConflito(
+      idUsuario: idUsuario,
+      dataHorario: dataHorario,
+      duracao: duracaoTotal,
+    );
+
+    final atendimento = AtendimentoModel(
+      idUsuario: idUsuario,
+      nomeCliente: nomeCliente,
+      enderecoCliente: enderecoCliente,
+      localizacao: localizacao,
+      data: dataHorario,
+      duracaoEstimada: duracaoTotal,
+      status: _estaNoPassado(dataHorario) ? 'concluido' : 'agendado',
+      procedimentos: _converterProcedimentos(procedimentos),
+    );
+
+    await _service.adicionarAtendimento(atendimento);
+  }
+
+  // ---------- Edição e exclusão ----------
+
+  /// Monta os procedimentos do atendimento para o formulário de edição.
+  /// Mantém o valor aplicado no agendamento e busca a duração no cadastro de
+  /// procedimentos; os que não existem mais no cadastro dividem entre si o
+  /// tempo restante do atendimento.
+  Future<List<ProcedimentoModel>> carregarProcedimentosParaEdicao(
+    AtendimentoModel atendimento,
+  ) async {
+    final cadastrados = await _procedimentoController
+        .carregarProcedimentos(atendimento.idUsuario)
+        .first;
+    final duracaoPorId = {
+      for (final p in cadastrados) p.id: p.duracaoEstimada,
+    };
+
+    final duracaoConhecida = atendimento.procedimentos.fold<int>(
+      0,
+      (soma, item) => soma + (duracaoPorId[item.idProcedimento] ?? 0),
+    );
+    final semCadastro = atendimento.procedimentos
+        .where((item) => !duracaoPorId.containsKey(item.idProcedimento))
+        .length;
+    final duracaoRestante = semCadastro == 0
+        ? 0
+        : ((atendimento.duracaoEstimada - duracaoConhecida) / semCadastro)
+              .round()
+              .clamp(0, atendimento.duracaoEstimada);
+
+    return atendimento.procedimentos
+        .map(
+          (item) => ProcedimentoModel(
+            id: item.idProcedimento,
+            idUsuario: atendimento.idUsuario,
+            descricao: item.descricao,
+            preco: item.valorAplicado,
+            duracaoEstimada:
+                duracaoPorId[item.idProcedimento] ?? duracaoRestante,
+          ),
+        )
+        .toList();
+  }
+
+  /// Atualiza os dados do agendamento, verificando conflito de horário com os
+  /// demais atendimentos do dia (ignorando o próprio atendimento).
+  Future<void> atualizarAgendamento({
+    required AtendimentoModel atendimentoOriginal,
+    required String nomeCliente,
+    required String enderecoCliente,
+    GeoPoint? localizacao,
+    required DateTime dataHorario,
+    required List<ProcedimentoModel> procedimentos,
+  }) async {
+    final idAtendimento = atendimentoOriginal.id;
+    if (idAtendimento == null) {
+      throw Exception('Atendimento inválido.');
+    }
+    if (atendimentoOriginal.status == 'concluido') {
+      throw Exception('Atendimentos concluídos não podem ser editados.');
+    }
+
+    final duracaoTotal = _somarDuracao(procedimentos);
+
+    await _verificarConflito(
+      idUsuario: atendimentoOriginal.idUsuario,
+      dataHorario: dataHorario,
+      duracao: duracaoTotal,
+      ignorarIdAtendimento: idAtendimento,
+    );
+
+    final atendimento = AtendimentoModel(
+      id: idAtendimento,
+      idUsuario: atendimentoOriginal.idUsuario,
+      nomeCliente: nomeCliente,
+      enderecoCliente: enderecoCliente,
+      localizacao: localizacao,
+      data: dataHorario,
+      duracaoEstimada: duracaoTotal,
+      // Mesma regra da criação: horário no passado conta como concluído.
+      status: _estaNoPassado(dataHorario) ? 'concluido' : 'agendado',
+      procedimentos: _converterProcedimentos(procedimentos),
+    );
+
+    await _service.atualizarAtendimento(atendimento);
+  }
+
+  Future<void> excluirAtendimento(String idAtendimento) async {
+    await _service.excluirAtendimento(idAtendimento);
+  }
+
+  // ---------- Auxiliares de agendamento ----------
+
+  int _somarDuracao(List<ProcedimentoModel> procedimentos) {
+    return procedimentos.fold(
       0,
       (total, procedimento) => total + procedimento.duracaoEstimada,
     );
+  }
 
+  List<ItemProcedimentoAtendimento> _converterProcedimentos(
+    List<ProcedimentoModel> procedimentos,
+  ) {
+    return procedimentos.map((p) {
+      return ItemProcedimentoAtendimento(
+        idProcedimento: p.id!,
+        descricao: p.descricao,
+        valorAplicado: p.preco,
+      );
+    }).toList();
+  }
+
+  bool _estaNoPassado(DateTime dataHorario) {
+    final agora = DateTime.now();
+    final agoraSemSegundos = DateTime(
+      agora.year,
+      agora.month,
+      agora.day,
+      agora.hour,
+      agora.minute,
+    );
+    return dataHorario.isBefore(agoraSemSegundos);
+  }
+
+  /// Lança exceção se o horário colidir com outro atendimento do mesmo dia.
+  Future<void> _verificarConflito({
+    required String idUsuario,
+    required DateTime dataHorario,
+    required int duracao,
+    String? ignorarIdAtendimento,
+  }) async {
     final inicioNovo = dataHorario;
-    final fimNovo = inicioNovo.add(Duration(minutes: duracaoTotal));
+    final fimNovo = inicioNovo.add(Duration(minutes: duracao));
 
     final inicioDia = DateTime(
       dataHorario.year,
       dataHorario.month,
       dataHorario.day,
     );
-
     final fimDia = inicioDia.add(const Duration(days: 1));
 
     final atendimentosDoDia = await _service.buscarAtendimentosDoDia(
@@ -65,7 +211,7 @@ class AtendimentoController {
     );
 
     final existeConflito = atendimentosDoDia.any((atendimento) {
-      if (atendimento.status == 'cancelado') {
+      if (atendimento.id == ignorarIdAtendimento) {
         return false;
       }
 
@@ -81,39 +227,6 @@ class AtendimentoController {
     if (existeConflito) {
       throw Exception('Horário não disponível.');
     }
-
-    final agora = DateTime.now();
-
-    final agoraSemSegundos = DateTime(
-      agora.year,
-      agora.month,
-      agora.day,
-      agora.hour,
-      agora.minute,
-    );
-
-    final atendimentoConcluido = dataHorario.isBefore(agoraSemSegundos);
-
-    final itensProcedimentos = procedimentos.map((p) {
-      return ItemProcedimentoAtendimento(
-        idProcedimento: p.id!,
-        descricao: p.descricao,
-        valorAplicado: p.preco,
-      );
-    }).toList();
-
-    final atendimento = AtendimentoModel(
-      idUsuario: idUsuario,
-      nomeCliente: nomeCliente,
-      enderecoCliente: enderecoCliente,
-      localizacao: localizacao,
-      data: dataHorario,
-      duracaoEstimada: duracaoTotal,
-      status: atendimentoConcluido ? 'concluido' : 'agendado',
-      procedimentos: itensProcedimentos,
-    );
-
-    await _service.adicionarAtendimento(atendimento);
   }
 
   // ---------- Confirmação do atendimento ----------
