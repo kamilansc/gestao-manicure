@@ -57,13 +57,18 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     super.dispose();
   }
 
-  ProcedimentoModel _montarProcedimento() {
-    final precoTexto = _precoProcedimentoController.text
+  double? _converterPreco(String valor) {
+    final texto = valor
         .replaceAll('R\$', '')
+        .replaceAll('.', '')
         .replaceAll(',', '.')
         .trim();
 
-    final preco = double.tryParse(precoTexto);
+    return double.tryParse(texto);
+  }
+
+  ProcedimentoModel _montarProcedimento() {
+    final preco = _converterPreco(_precoProcedimentoController.text);
     final duracaoEstimada = int.tryParse(
       _duracaoProcedimentoController.text.trim(),
     );
@@ -99,9 +104,9 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
       final procedimento = _montarProcedimento();
 
       if (_editando) {
-        await _controller.adicionarProcedimento(procedimento);
-      } else {
         await _controller.editarProcedimento(procedimento);
+      } else {
+        await _controller.adicionarProcedimento(procedimento);
       }
 
       if (!mounted) return;
@@ -228,11 +233,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                                 controller: _precoProcedimentoController,
                                 keyboardType: TextInputType.number,
                                 validator: (valor) {
-                                  final texto = (valor ?? '')
-                                      .replaceAll(RegExp(r'[^0-9]'), '')
-                                      .replaceAll(',', '.');
-
-                                  final preco = double.tryParse(texto);
+                                  final preco = _converterPreco(valor ?? '');
 
                                   if (preco == null) {
                                     return 'Preencha este campo.';

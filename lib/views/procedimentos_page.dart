@@ -67,7 +67,12 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
             horizontal: 12,
             vertical: 24,
           ),
-          child: NovoProcedimentoPage(procedimento: procedimento),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            child: NovoProcedimentoPage(procedimento: procedimento),
+          ),
         );
       },
     );
