@@ -79,20 +79,19 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(snackBarSucesso('Procedimento salvo.'));
+          .showSnackBar(snackBarSucesso('Procedimento salvo com sucesso!'));
       Navigator.of(context).pop(true);
     } on FormatException {
       ScaffoldMessenger.of(context)
           .showSnackBar(snackBarErro('Informe valores válidos.'));
-      // _mostrarMensagem('Informe valores válidos.');
     } on AppException catch (erro) {
       ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.mensagem));
-      // _mostrarMensagem(erro.mensagem);
     } catch (erro) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(snackBarErro('Não foi possível salvar o procedimento.'));
-      // _mostrarMensagem('Não foi possível salvar.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        snackBarErro(
+          'Não foi possível salvar o procedimento. Tente novamente.',
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _salvando = false);
