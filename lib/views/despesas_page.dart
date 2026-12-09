@@ -3,6 +3,7 @@ import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
 import '../models/despesa_model.dart';
 import '../widgets/cabecalho.dart';
+import '../widgets/card_despesa.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/despesa_controller.dart';
 import 'nova_despesa_page.dart';
@@ -20,6 +21,7 @@ class _DespesasPageState extends State<DespesasPage> {
 
   final DespesaController _controller = DespesaController();
   late final Stream<List<DespesaModel>> _despesasStream;
+  final Set<String> _excluindoIds = {};
 
   @override
   void initState() {
@@ -86,7 +88,12 @@ class _DespesasPageState extends State<DespesasPage> {
                   : ListView(
                       children: [
                         ...despesas.map(
-                          (despesa) => _CardDespesa(despesa: despesa),
+                          (despesa) => CardDespesa(
+                            despesa: despesa,
+                            excluindo: _excluindoIds.contains(despesa.id),
+                            onEditar: () => _editarDespesa(despesa),
+                            onExcluir: () => _excluirDespesa(despesa),
+                          ),
                         ),
                       ],
                     ),
@@ -95,6 +102,62 @@ class _DespesasPageState extends State<DespesasPage> {
         ),
       ),
     );
+  }
+
+  void _editarDespesa(DespesaModel despesa) {
+    if (despesa.id == null) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => NovaDespesaPage(despesa: despesa),
+    );
+  }
+
+  Future<void> _excluirDespesa(DespesaModel despesa) async {
+    final id = despesa.id;
+    if (id == null || _excluindoIds.contains(id)) return;
+
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir despesa?'),
+        content: Text(
+          'Deseja excluir "${despesa.descricao}"? Essa ação não pode ser desfeita.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFD83C58),
+            ),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true || !mounted) return;
+
+    setState(() => _excluindoIds.add(id));
+    try {
+      await _controller.excluirDespesa(id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Despesa excluída com sucesso!')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível excluir a despesa. Tente novamente.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _excluindoIds.remove(id));
+    }
   }
 
   Widget _resumoDoMes(double total) {
@@ -144,103 +207,6 @@ class _DespesasPageState extends State<DespesasPage> {
         ),
         Text('$quantidade itens', style: const TextStyle(color: Colors.grey)),
       ],
-    );
-  }
-}
-
-class _CardDespesa extends StatelessWidget {
-  final Color corMelancia = const Color.fromARGB(255, 252, 108, 133);
-  final Color corTextoCategoria = const Color(0xFF8265D5);
-  final Color corFundoCategoria = const Color(0xFFF2EDFC);
-  final DespesaModel despesa;
-
-  const _CardDespesa({required this.despesa});
-
-  @override
-  Widget build(BuildContext context) {
-    final dia = despesa.data.day.toString().padLeft(2, '0');
-    final mes = despesa.data.month.toString().padLeft(2, '0');
-    final dataFormatada = '$dia/$mes/${despesa.data.year}';
-
-    final valorFormatado = despesa.valor
-        .toStringAsFixed(2)
-        .replaceAll('.', ',');
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  despesa.descricao,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      dataFormatada,
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: corFundoCategoria,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        despesa.categoria,
-                        style: TextStyle(
-                          color: corTextoCategoria,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            '- R\$ $valorFormatado',
-            style: TextStyle(
-              color: corMelancia,
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
