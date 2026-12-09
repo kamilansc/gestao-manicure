@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/widgets/campo_auth.dart';
 import 'package:gestao_manicure/widgets/indicador_carregando.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
@@ -270,8 +271,7 @@ class _CadastroPageState extends State<CadastroPage> {
       await acao();
     } on AuthException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.mensagem)));
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(e.mensagem));
     } finally {
       if (mounted) setState(() => _cadastroEmAndamento = null);
     }

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/localizacao_service.dart';
 import '../utils/resumir_endereco.dart';
+import 'snackbar_mensagem.dart';
 
 class MapaAtendimento extends StatefulWidget {
   final double latitude;
@@ -153,7 +154,7 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o Google Maps.')),
+        snackBarErro('Não foi possível abrir o Google Maps.'),
       );
     }
   }

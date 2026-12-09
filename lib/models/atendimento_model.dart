@@ -4,13 +4,11 @@ class ItemProcedimentoAtendimento {
   final String idProcedimento;
   final String descricao;
   final double valorAplicado;
-  final bool realizado;
 
   ItemProcedimentoAtendimento({
     required this.idProcedimento,
     required this.descricao,
     required this.valorAplicado,
-    this.realizado = true,
   });
 
   Map<String, dynamic> toMap() {
@@ -18,7 +16,6 @@ class ItemProcedimentoAtendimento {
       'id_procedimento': idProcedimento,
       'descricao': descricao,
       'valor_aplicado': valorAplicado,
-      'realizado': realizado,
     };
   }
 
@@ -27,7 +24,6 @@ class ItemProcedimentoAtendimento {
       idProcedimento: map['id_procedimento'] ?? '',
       descricao: map['descricao'] ?? '',
       valorAplicado: (map['valor_aplicado'] ?? 0).toDouble(),
-      realizado: map['realizado'] ?? true,
     );
   }
 }
@@ -41,7 +37,7 @@ class AtendimentoModel {
   final GeoPoint? localizacao;
   final DateTime data;
   final int duracaoEstimada;
-  final String status; // 'agendado', 'concluido', 'cancelado'
+  final String status; // 'agendado', 'concluido'
   final double? valorRecebido;
   final List<ItemProcedimentoAtendimento> procedimentos;
 
@@ -58,10 +54,8 @@ class AtendimentoModel {
     required this.procedimentos,
   });
 
-  // Soma automática dos procedimentos marcados como realizados
-  double get valorTotalPrevisto => procedimentos
-      .where((item) => item.realizado)
-      .fold(0.0, (soma, item) => soma + item.valorAplicado);
+  // Soma automática dos procedimentos do atendimento
+  double get valorTotalPrevisto => procedimentos.fold(0.0, (soma, item) => soma + item.valorAplicado);
 
   Map<String, dynamic> toMap() {
     return {
