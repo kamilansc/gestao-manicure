@@ -8,7 +8,11 @@ import 'package:gestao_manicure/widgets/indicador_carregando.dart';
 import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoProcedimentoPage extends StatefulWidget {
-  const NovoProcedimentoPage({super.key});
+  const NovoProcedimentoPage({super.key, this.procedimento});
+
+  // Se estiver editando, recebe procedimento passado pela função do botão
+  // de edição do card.
+  final ProcedimentoModel? procedimento;
 
   @override
   State<NovoProcedimentoPage> createState() => _NovoProcedimentoPageState();
@@ -24,11 +28,24 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
   final _duracaoProcedimentoController = TextEditingController();
 
   bool _salvando = false;
+  late final bool _editando;
 
   @override
   void initState() {
     super.initState();
     idUsuario = AuthController().usuarioAtual!.uid;
+
+    _editando = widget.procedimento != null;
+
+    final procedimento = widget.procedimento;
+
+    if (procedimento != null) {
+      _descricaoProcedimentoController.text = procedimento.descricao;
+      _precoProcedimentoController.text =
+          'R\$ ${procedimento.preco.toStringAsFixed(2).replaceAll('.', ',')}';
+      _duracaoProcedimentoController.text = procedimento.duracaoEstimada
+          .toString();
+    }
   }
 
   @override
@@ -40,11 +57,12 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     super.dispose();
   }
 
-  Future<void> _adicionarProcedimento() async {
+  ProcedimentoModel _montarProcedimento() {
     final precoTexto = _precoProcedimentoController.text
         .replaceAll('R\$', '')
         .replaceAll(',', '.')
         .trim();
+
     final preco = double.tryParse(precoTexto);
     final duracaoEstimada = int.tryParse(
       _duracaoProcedimentoController.text.trim(),
@@ -57,14 +75,17 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
       throw const FormatException();
     }
 
-    final procedimento = ProcedimentoModel(
-      idUsuario: idUsuario,
-      descricao: _descricaoProcedimentoController.text,
+    final procedimentoAtual = widget.procedimento;
+
+    return ProcedimentoModel(
+      id: procedimentoAtual?.id,
+      idUsuario: procedimentoAtual?.idUsuario ?? idUsuario,
+      descricao: _descricaoProcedimentoController.text.trim(),
       preco: preco,
       duracaoEstimada: duracaoEstimada,
+      ativo: procedimentoAtual?.ativo ?? true,
+      criadoEm: procedimentoAtual?.criadoEm,
     );
-    await _controller.adicionarProcedimento(procedimento);
-    return;
   }
 
   Future<void> _salvar() async {
@@ -75,23 +96,38 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     setState(() => _salvando = true);
 
     try {
-      await _adicionarProcedimento();
+      final procedimento = _montarProcedimento();
+
+      if (_editando) {
+        await _controller.adicionarProcedimento(procedimento);
+      } else {
+        await _controller.editarProcedimento(procedimento);
+      }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(snackBarSucesso('Procedimento salvo com sucesso!'));
+      final mensagem = _editando
+          ? 'Procedimento atualizado com sucesso!'
+          : 'Procedimento salvo com sucesso!';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarSucesso(mensagem));
       Navigator.of(context).pop(true);
     } on FormatException {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context)
           .showSnackBar(snackBarErro('Informe valores válidos.'));
     } on AppException catch (erro) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.mensagem));
-    } catch (erro) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        snackBarErro(
-          'Não foi possível salvar o procedimento. Tente novamente.',
-        ),
-      );
+    } catch (_) {
+      if (!mounted) return;
+
+      final mensagem = _editando
+          ? 'Não foi possível editar o procedimento. Tente novamente.'
+          : 'Não foi possível salvar o procedimento. Tente novamente.';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(mensagem));
     } finally {
       if (mounted) {
         setState(() => _salvando = false);
@@ -119,8 +155,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'NOVO PROCEDIMENTO',
+                      Text(
+                        _editando ? 'EDITAR PROCEDIMENTO' : 'NOVO PROCEDIMENTO',
                         style: TextStyle(
                           color: Color(0xFF9575CD),
                           fontSize: 13,
@@ -128,8 +164,10 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                           letterSpacing: 0.8,
                         ),
                       ),
-                      const Text(
-                        'Cadastrar Procedimento',
+                      Text(
+                        _editando
+                            ? 'Editar Procedimento'
+                            : 'Cadastrar Procedimento',
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,

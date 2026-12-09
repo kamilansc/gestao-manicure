@@ -56,6 +56,23 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
     }
   }
 
+  void _editarProcedimento(ProcedimentoModel procedimento) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 24,
+          ),
+          child: NovoProcedimentoPage(procedimento: procedimento),
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -90,7 +107,7 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                         return Dialog(
                           backgroundColor: Colors.white,
                           insetPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
+                            horizontal: 12,
                             vertical: 24,
                           ),
 
@@ -204,6 +221,8 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                         procedimento: procedimentos[index],
                         onExcluir: () =>
                             _confirmarExclusao(procedimentos[index]),
+                        onEditar: () =>
+                            _editarProcedimento(procedimentos[index]),
                       ),
                     ),
             ),
@@ -219,6 +238,7 @@ class CardProcedimento extends StatelessWidget {
     super.key,
     required this.procedimento,
     required this.onExcluir,
+    required this.onEditar,
   });
 
   final Color corRosaClaro = const Color.fromARGB(255, 240, 227, 233);
@@ -228,6 +248,7 @@ class CardProcedimento extends StatelessWidget {
 
   final ProcedimentoModel procedimento;
   final Future<void> Function() onExcluir;
+  final void Function() onEditar;
 
   String formataDuracaoEstimada(int duracaoEstimada) {
     int horas = duracaoEstimada ~/ 60;
@@ -306,7 +327,7 @@ class CardProcedimento extends StatelessWidget {
                   icone: Icons.edit,
                   cor: corLilas,
                   dica: 'Editar',
-                  onPressed: () {},
+                  onPressed: onEditar,
                 ),
                 const SizedBox(width: 10),
                 BotaoAcao(

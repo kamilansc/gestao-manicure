@@ -29,6 +29,8 @@ class ProcedimentoService {
     }
   }
 
+  // Implementa um soft delete modificando apenas o valor do campo 'ativo' para
+  // não precisar excluir atendimentos em cascata.
   Future<void> excluirProcedimento(String idProcedimento) async {
     if (idProcedimento.isEmpty) {
       throw const AppException('Procedimento inválido.');
@@ -38,6 +40,22 @@ class ProcedimentoService {
       await procedimentos.doc(idProcedimento).update({'ativo': false});
     } on FirebaseException catch (erro) {
       throw AppException(_mensagemFirebase(erro.code, 'excluir'));
+    }
+  }
+
+  Future<void> editarProcedimento(ProcedimentoModel procedimento) async {
+    if (procedimento.id == null || procedimento.id!.isEmpty) {
+      throw const AppException('Procedimento inválido.');
+    }
+
+    try {
+      await procedimentos.doc(procedimento.id).update({
+        'descricao': procedimento.descricao.trim(),
+        'preco': procedimento.preco,
+        'duracao_estimada': procedimento.duracaoEstimada,
+      });
+    } on FirebaseException catch (erro) {
+      throw AppException(_mensagemFirebase(erro.code, 'editar'));
     }
   }
 
