@@ -24,12 +24,15 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
   final Color corRosaGoiaba = Color.fromARGB(255, 220, 105, 137);
 
   final _campoDeBuscaController = TextEditingController();
+  String _textoBusca = '';
 
   final ProcedimentoController _controller = ProcedimentoController();
   late Stream<List<ProcedimentoModel>> _procedimentosStream;
 
   void _buscarProcedimentos(String texto) {
-    // Envia o texto para a controller da tela
+    setState(() {
+      _textoBusca = texto.trim().toLowerCase();
+    });
   }
 
   Future<void> _confirmarExclusao(ProcedimentoModel procedimento) async {
@@ -196,6 +199,13 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
           return Center(child: CircularProgressIndicator(color: corMelancia));
         }
         final procedimentos = snapshot.data ?? <ProcedimentoModel>[];
+
+        // Passa a utilizar procedimentos filtrados para mostrar a lista de
+        // procedimentos de acordo com a busca.
+        final procedimentosFiltrados = procedimentos.where((procedimento) {
+          return procedimento.descricao.toLowerCase().contains(_textoBusca);
+        }).toList();
+
         return Column(
           children: [
             Padding(
@@ -208,27 +218,31 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    '${procedimentos.length.toString()} ${procedimentos.length == 1 ? 'item' : 'itens'}',
+                    '${procedimentosFiltrados.length.toString()} ${procedimentosFiltrados.length == 1 ? 'item' : 'itens'}',
                     style: const TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: procedimentos.isEmpty
-                  ? const MensagemEstadoTela(
-                      mensagem: 'Nenhum procedimento cadastrado.',
+              child: procedimentosFiltrados.isEmpty
+                  ? MensagemEstadoTela(
+                      mensagem: _textoBusca.isEmpty
+                          ? 'Nenhum procedimento cadastrado.'
+                          : 'Nenhum procedimento encontrado.',
                     )
                   : ListView.separated(
-                      itemCount: procedimentos.length,
+                      itemCount: procedimentosFiltrados.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => CardProcedimento(
-                        procedimento: procedimentos[index],
-                        onExcluir: () =>
-                            _confirmarExclusao(procedimentos[index]),
-                        onEditar: () =>
-                            _editarProcedimento(procedimentos[index]),
-                      ),
+                      itemBuilder: (context, index) {
+                        final procedimento = procedimentosFiltrados[index];
+
+                        return CardProcedimento(
+                          procedimento: procedimento,
+                          onExcluir: () => _confirmarExclusao(procedimento),
+                          onEditar: () => _editarProcedimento(procedimento),
+                        );
+                      },
                     ),
             ),
           ],
