@@ -5,6 +5,7 @@ import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/services/procedimento_service.dart';
 import 'package:gestao_manicure/widgets/indicador_carregando.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoProcedimentoPage extends StatefulWidget {
   const NovoProcedimentoPage({super.key});
@@ -14,11 +15,6 @@ class NovoProcedimentoPage extends StatefulWidget {
 }
 
 class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
-  final _corSucesso = Color(0xFF388E3C);
-  final _fundoSucesso = Color(0xFFE8F5E9);
-  final _corErro = Color(0xFFD83C58);
-  final _fundoErro = Color(0xFFFFF5F7);
-
   final ProcedimentoController _controller = ProcedimentoController();
   late final String idUsuario;
 
@@ -82,71 +78,26 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
       await _adicionarProcedimento();
 
       if (!mounted) return;
-      _mostrarMensagem('Procedimento salvo.', sucesso: true);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarSucesso('Procedimento salvo.'));
       Navigator.of(context).pop(true);
     } on FormatException {
-      _mostrarMensagem('Informe valores válidos.');
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarErro('Informe valores válidos.'));
+      // _mostrarMensagem('Informe valores válidos.');
     } on AppException catch (erro) {
-      _mostrarMensagem(erro.mensagem);
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.mensagem));
+      // _mostrarMensagem(erro.mensagem);
     } catch (erro) {
-      _mostrarMensagem('Não foi possível salvar.');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(snackBarErro('Não foi possível salvar o procedimento.'));
+      // _mostrarMensagem('Não foi possível salvar.');
     } finally {
       if (mounted) {
         setState(() => _salvando = false);
       }
     }
-  }
-
-  void _mostrarMensagem(String mensagem, {bool sucesso = false}) {
-    final overlay = Overlay.of(context);
-
-    late OverlayEntry entrada;
-
-    entrada = OverlayEntry(
-      builder: (context) {
-        return Positioned(
-          top: MediaQuery.of(context).padding.top,
-          left: 20,
-          right: 20,
-          child: IgnorePointer(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 280),
-                child: Material(
-                  color: (sucesso ? _fundoSucesso : _fundoErro).withValues(
-                    alpha: 1,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  elevation: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      mensagem,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: (sucesso ? _corSucesso : _corErro),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(entrada);
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (entrada.mounted) {
-        entrada.remove();
-      }
-    });
   }
 
   @override
