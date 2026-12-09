@@ -1,8 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/campo_auth.dart';
+import 'package:gestao_manicure/widgets/indicador_carregando.dart';
 import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
-enum _TipoCadastro { email, google }
+class AuthPage extends StatelessWidget {
+  const AuthPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(title: Text('Bella Nails'), centerTitle: true),
+        body: SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.75,
+            child: Column(
+              children: [
+                SizedBox(height: 10),
+                // Botões visíveis dentro do Container
+                Container(
+                  width: 300,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const TabBar(
+                    dividerColor: Colors.transparent,
+                    labelColor: Color.fromARGB(255, 252, 108, 133),
+                    unselectedLabelColor: Colors.grey,
+                    indicatorColor: Color.fromARGB(255, 252, 108, 133),
+                    tabs: [
+                      Tab(icon: Icon(Icons.login), text: 'Login'),
+                      Tab(icon: Icon(Icons.person_add), text: 'Cadastro'),
+                    ],
+                  ),
+                ),
+
+                // Widgets que mudam ao clicar ou arrastar
+                const Expanded(
+                  child: TabBarView(children: [LoginPage(), CadastroPage()]),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -12,6 +60,162 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final Color corMelancia = const Color.fromARGB(255, 252, 108, 133);
+
+  final AuthController _controller = AuthController();
+  final _loginFormKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _senhaController = TextEditingController();
+
+  bool _ocultarSenha = true;
+  bool _loginEmAndamento = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _senhaController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fazerLoginComEmail() async {
+    if (!_loginFormKey.currentState!.validate()) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _loginEmAndamento = true);
+
+    try {
+      await _controller.entrarComEmail(
+        email: _emailController.text,
+        senha: _senhaController.text,
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.mensagem)));
+    } finally {
+      if (mounted) setState(() => _loginEmAndamento = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.grey.shade200, width: 1),
+                ),
+                child: Form(
+                  key: _loginFormKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Entrar',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      CampoAuth(
+                        controller: _emailController,
+                        rotulo: 'E-mail',
+                        icone: Icons.mail_outline,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (valor) {
+                          final email = valor?.trim() ?? '';
+                          if (email.isEmpty) return 'Informe seu e-mail.';
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(email)) {
+                            return 'E-mail inválido.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      CampoAuth(
+                        controller: _senhaController,
+                        rotulo: 'Senha',
+                        icone: Icons.lock_outline,
+                        obscureText: _ocultarSenha,
+                        sufixo: IconButton(
+                          iconSize: 20,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            _ocultarSenha
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: Colors.grey.shade600,
+                          ),
+                          onPressed: () =>
+                              setState(() => _ocultarSenha = !_ocultarSenha),
+                        ),
+                        validator: (valor) {
+                          final senha = valor?.trim() ?? '';
+                          if (senha.isEmpty) {
+                            return 'Informe sua senha';
+                          } else if (senha.length < 6) {
+                            return 'Senha inválida.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: _loginEmAndamento
+                            ? null
+                            : _fazerLoginComEmail,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: corMelancia,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(44),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                          ),
+                        ),
+                        child: _loginEmAndamento
+                            ? indicadorCarregando(Colors.white)
+                            : const Text('Entrar'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _TipoCadastro { email, google }
+
+class CadastroPage extends StatefulWidget {
+  const CadastroPage({super.key});
+
+  @override
+  State<CadastroPage> createState() => _CadastroPageState();
+}
+
+class _CadastroPageState extends State<CadastroPage> {
   final Color corMelancia = const Color.fromARGB(255, 252, 108, 133);
   final Color corRoxo = const Color.fromARGB(255, 155, 123, 234);
 
@@ -67,215 +271,164 @@ class _LoginPageState extends State<LoginPage> {
       await acao();
     } on AuthException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(snackBarErro(e.mensagem));
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(e.mensagem));
     } finally {
       if (mounted) setState(() => _cadastroEmAndamento = null);
     }
   }
 
-  Widget _indicadorCarregando(Color cor) => SizedBox(
-    width: 20,
-    height: 20,
-    child: CircularProgressIndicator(color: cor, strokeWidth: 2.5),
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
+    return Center(
+      child: SafeArea(
         // Center + SingleChildScrollView: centraliza verticalmente quando
         // cabe na tela e permite rolar quando não cabe (ex.: teclado aberto).
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.grey.shade200, width: 1),
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Text(
-                            'Criar conta',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-
-                          _campo(
-                            controller: _nomeController,
-                            rotulo: 'Nome',
-                            icone: Icons.person_outline,
-                            textCapitalization: TextCapitalization.words,
-                            validator: (valor) =>
-                                (valor == null || valor.trim().isEmpty)
-                                ? 'Informe seu nome.'
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                          _campo(
-                            controller: _emailController,
-                            rotulo: 'E-mail',
-                            icone: Icons.mail_outline,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (valor) {
-                              final email = valor?.trim() ?? '';
-                              if (email.isEmpty) return 'Informe seu e-mail.';
-                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                  .hasMatch(email)) {
-                                return 'E-mail inválido.';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          _campo(
-                            controller: _senhaController,
-                            rotulo: 'Senha',
-                            icone: Icons.lock_outline,
-                            obscureText: _ocultarSenha,
-                            sufixo: IconButton(
-                              iconSize: 20,
-                              visualDensity: VisualDensity.compact,
-                              icon: Icon(
-                                _ocultarSenha
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: Colors.grey.shade600,
-                              ),
-                              onPressed: () => setState(
-                                () => _ocultarSenha = !_ocultarSenha,
-                              ),
-                            ),
-                            validator: (valor) =>
-                                (valor == null || valor.length < 6)
-                                ? 'A senha deve ter pelo menos 6 caracteres.'
-                                : null,
-                          ),
-                          const SizedBox(height: 20),
-                          FilledButton(
-                            onPressed: _carregando ? null : _cadastrarComEmail,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: corMelancia,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(44),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              textStyle: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
-                            ),
-                            child: _cadastroEmAndamento == _TipoCadastro.email
-                                ? _indicadorCarregando(Colors.white)
-                                : const Text('Cadastrar'),
-                          ),
-                        ],
-                      ),
-                    ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 20,
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: Colors.grey.shade300)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          'ou',
-                          style: TextStyle(color: Colors.grey.shade600),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.grey.shade200, width: 1),
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Criar conta',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      Expanded(child: Divider(color: Colors.grey.shade300)),
-                    ],
+                        const SizedBox(height: 24),
+
+                        CampoAuth(
+                          controller: _nomeController,
+                          rotulo: 'Nome',
+                          icone: Icons.person_outline,
+                          textCapitalization: TextCapitalization.words,
+                          enabled: !_carregando,
+                          validator: (valor) =>
+                              (valor == null || valor.trim().isEmpty)
+                              ? 'Informe seu nome.'
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        CampoAuth(
+                          controller: _emailController,
+                          rotulo: 'E-mail',
+                          icone: Icons.mail_outline,
+                          keyboardType: TextInputType.emailAddress,
+                          enabled: !_carregando,
+                          validator: (valor) {
+                            final email = valor?.trim() ?? '';
+                            if (email.isEmpty) return 'Informe seu e-mail.';
+                            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                .hasMatch(email)) {
+                              return 'E-mail inválido.';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        CampoAuth(
+                          controller: _senhaController,
+                          rotulo: 'Senha',
+                          icone: Icons.lock_outline,
+                          obscureText: _ocultarSenha,
+                          enabled: !_carregando,
+                          sufixo: IconButton(
+                            iconSize: 20,
+                            visualDensity: VisualDensity.compact,
+                            icon: Icon(
+                              _ocultarSenha
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: Colors.grey.shade600,
+                            ),
+                            onPressed: () =>
+                                setState(() => _ocultarSenha = !_ocultarSenha),
+                          ),
+                          validator: (valor) =>
+                              (valor == null || valor.length < 6)
+                              ? 'A senha deve ter pelo menos 6 caracteres.'
+                              : null,
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          onPressed: _carregando ? null : _cadastrarComEmail,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: corMelancia,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size.fromHeight(44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
+                          child: _cadastroEmAndamento == _TipoCadastro.email
+                              ? indicadorCarregando(Colors.white)
+                              : const Text('Cadastrar'),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 24),
-                  OutlinedButton(
-                    onPressed: _carregando ? null : _cadastrarComGoogle,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black87,
-                      backgroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(44),
-                      side: BorderSide(color: Colors.grey.shade300),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.grey.shade300)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'ou',
+                        style: TextStyle(color: Colors.grey.shade600),
                       ),
                     ),
-                    child: _cadastroEmAndamento == _TipoCadastro.google
-                        ? _indicadorCarregando(corMelancia)
-                        : const Text('Entrar com o Google'),
+                    Expanded(child: Divider(color: Colors.grey.shade300)),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton(
+                  onPressed: _carregando ? null : _cadastrarComGoogle,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.black87,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(44),
+                    side: BorderSide(color: Colors.grey.shade300),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
                   ),
-                ],
-              ),
+                  child: _cadastroEmAndamento == _TipoCadastro.google
+                      ? indicadorCarregando(corMelancia)
+                      : const Text('Entrar com o Google'),
+                ),
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _campo({
-    required TextEditingController controller,
-    required String rotulo,
-    required IconData icone,
-    String? Function(String?)? validator,
-    TextInputType? keyboardType,
-    TextCapitalization textCapitalization = TextCapitalization.none,
-    bool obscureText = false,
-    Widget? sufixo,
-  }) {
-    OutlineInputBorder borda(Color cor) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: cor),
-    );
-
-    return TextFormField(
-      controller: controller,
-      validator: validator,
-      keyboardType: keyboardType,
-      textCapitalization: textCapitalization,
-      obscureText: obscureText,
-      enabled: !_carregando,
-      style: const TextStyle(fontSize: 14),
-      decoration: InputDecoration(
-        labelText: rotulo,
-        labelStyle: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        prefixIcon: Icon(icone, color: corMelancia, size: 20),
-        prefixIconConstraints: const BoxConstraints(minWidth: 40),
-        suffixIcon: sufixo,
-        filled: true,
-        fillColor: Colors.grey.shade50,
-        floatingLabelStyle: TextStyle(color: corMelancia),
-        border: borda(Colors.grey.shade200),
-        enabledBorder: borda(Colors.grey.shade200),
-        focusedBorder: borda(corMelancia),
       ),
     );
   }

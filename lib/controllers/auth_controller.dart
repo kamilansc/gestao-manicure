@@ -23,6 +23,13 @@ class AuthController {
     return await _service.cadastrarComGoogle();
   }
 
+  Future<void> entrarComEmail({
+    required String email,
+    required String senha,
+  }) async {
+    await _service.entrarComEmail(email: email, senha: senha);
+  }
+
   Future<void> sair() async {
     await _service.sair();
   }

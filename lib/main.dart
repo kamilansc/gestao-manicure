@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
               ),
             );
           }
-          return snapshot.hasData ? const HomePage() : const LoginPage();
+          return snapshot.hasData ? const HomePage() : const AuthPage();
         },
       ),
     );

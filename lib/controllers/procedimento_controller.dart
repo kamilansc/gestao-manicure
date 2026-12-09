@@ -7,16 +7,8 @@ class ProcedimentoController {
   Stream<List<ProcedimentoModel>> carregarProcedimentos(String idUsuario) {
     return _service.carregarProcedimentos(idUsuario);
   }
-}
-// Future<void> adicionarProcedimentoTeste() async {
-//   final procedimento = ProcedimentoModel(
-//     descricao: 'Spá dos pés',
-//     preco: 50.0,
-//     duracaoEstimada: 40,
-//   );
 
-//   await procedimentos.add({
-//     ...procedimento.toMap(),
-//     'criado_em': FieldValue.serverTimestamp(),
-//   });
-// }
+  Future<void> adicionarProcedimento(ProcedimentoModel procedimento) async {
+    await _service.adicionarProcedimento(procedimento);
+  }
+}
