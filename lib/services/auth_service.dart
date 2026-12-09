@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-enum tipoAutenticacao { login, cadastro }
+enum TipoAutenticacao { login, cadastro }
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -15,6 +15,9 @@ class AuthService {
 
   /// Emite sempre que o usuário entra ou sai.
   Stream<User?> get usuarioMudou => _auth.authStateChanges();
+
+  /// Emite também quando os dados do perfil mudam (ex.: nome salvo no cadastro).
+  Stream<User?> get perfilMudou => _auth.userChanges();
 
   /// Cria a conta com e-mail e senha e salva o nome no perfil do usuário.
   Future<void> cadastrarComEmail({
@@ -30,7 +33,7 @@ class AuthService {
       await credencial.user?.updateDisplayName(nome.trim());
       await credencial.user?.reload();
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.cadastro));
+      throw AuthException(_mensagemFirebase(e.code, TipoAutenticacao.cadastro));
     }
   }
 
@@ -54,7 +57,7 @@ class AuthService {
       if (e.code == GoogleSignInExceptionCode.canceled) return false;
       throw AuthException('Erro ao entrar com o Google. Tente novamente.');
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.cadastro));
+      throw AuthException(_mensagemFirebase(e.code, TipoAutenticacao.cadastro));
     }
   }
 
@@ -68,7 +71,7 @@ class AuthService {
         password: senha,
       );
     } on FirebaseAuthException catch (e) {
-      throw AuthException(_mensagemFirebase(e.code, tipoAutenticacao.login));
+      throw AuthException(_mensagemFirebase(e.code, TipoAutenticacao.login));
     }
   }
 
@@ -81,24 +84,25 @@ class AuthService {
 
   // o parametro tipoAutenticação recebe um enum (login, cadastro) para modificar
   // a mensagem genérica conforme o tipo de operação.
-  String _mensagemFirebase(String codigo, tipoAutenticacao) => switch (codigo) {
-    'email-already-in-use' => 'Este e-mail já está cadastrado.',
-    'invalid-email' => 'E-mail inválido.',
+  String _mensagemFirebase(String codigo, TipoAutenticacao tipoAutenticacao) =>
+      switch (codigo) {
+        'email-already-in-use' => 'Este e-mail já está cadastrado.',
+        'invalid-email' => 'E-mail inválido.',
 
-    'invalid-credential' ||
-    'user-not-found' ||
-    'wrong-password' => 'E-mail ou senha incorretos.',
+        'invalid-credential' ||
+        'user-not-found' ||
+        'wrong-password' => 'E-mail ou senha incorretos.',
 
-    'weak-password' => 'A senha deve ter pelo menos 6 caracteres.',
-    'operation-not-allowed' => 'Este tipo de cadastro não está habilitado.',
-    'account-exists-with-different-credential' =>
-      'Já existe uma conta com este e-mail usando outro método de acesso.',
-    'network-request-failed' => 'Sem conexão com a internet.',
-    _ =>
-      tipoAutenticacao == tipoAutenticacao.login
-          ? 'Não foi possível fazer o login.'
-          : 'Não foi possível concluir o cadastro. Tente novamente.',
-  };
+        'weak-password' => 'A senha deve ter pelo menos 6 caracteres.',
+        'operation-not-allowed' => 'Este tipo de cadastro não está habilitado.',
+        'account-exists-with-different-credential' =>
+          'Já existe uma conta com este e-mail usando outro método de acesso.',
+        'network-request-failed' => 'Sem conexão com a internet.',
+        _ =>
+          tipoAutenticacao == TipoAutenticacao.login
+              ? 'Não foi possível fazer o login.'
+              : 'Não foi possível concluir o cadastro. Tente novamente.',
+      };
 }
 
 class AuthException implements Exception {

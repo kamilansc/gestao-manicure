@@ -34,6 +34,21 @@ class AtendimentoController {
     );
   }
 
+  /// Atendimentos do usuário no mês atual (usado no painel financeiro).
+  Stream<List<AtendimentoModel>> carregarAtendimentosDoMes({
+    required String idUsuario,
+  }) {
+    final hoje = DateTime.now();
+    final inicio = DateTime(hoje.year, hoje.month);
+    final fim = DateTime(hoje.year, hoje.month + 1);
+
+    return _service.carregarAtendimentos(
+      idUsuario: idUsuario,
+      inicio: inicio,
+      fim: fim,
+    );
+  }
+
   Future<void> criarAgendamento({
     required String idUsuario,
     required String nomeCliente,
@@ -76,9 +91,7 @@ class AtendimentoController {
     final cadastrados = await _procedimentoController
         .carregarProcedimentos(atendimento.idUsuario)
         .first;
-    final duracaoPorId = {
-      for (final p in cadastrados) p.id: p.duracaoEstimada,
-    };
+    final duracaoPorId = {for (final p in cadastrados) p.id: p.duracaoEstimada};
 
     final duracaoConhecida = atendimento.procedimentos.fold<int>(
       0,
