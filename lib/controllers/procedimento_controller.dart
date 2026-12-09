@@ -11,4 +11,8 @@ class ProcedimentoController {
   Future<void> adicionarProcedimento(ProcedimentoModel procedimento) async {
     await _service.adicionarProcedimento(procedimento);
   }
+
+  Future<void> excluirProcedimento(String idProcedimento) async {
+    await _service.excluirProcedimento(idProcedimento);
+  }
 }

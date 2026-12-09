@@ -25,17 +25,34 @@ class ProcedimentoService {
         'criado_em': FieldValue.serverTimestamp(),
       });
     } on FirebaseException catch (erro) {
-      throw AppException(_mensagemFirebase(erro.code));
+      throw AppException(_mensagemFirebase(erro.code, 'adicionar'));
     }
   }
 
-  String _mensagemFirebase(String codigo) => switch (codigo) {
-    'permission-denied' =>
-      'Você não tem permissão para cadastrar este procedimento.',
-    'network-request-failed' => 'Verifique sua conexão com a internet.',
-    'unavailable' => 'O serviço está temporariamente indisponível.',
-    _ => 'Não foi possível cadastrar o procedimento.',
-  };
+  Future<void> excluirProcedimento(String idProcedimento) async {
+    if (idProcedimento.isEmpty) {
+      throw const AppException('Procedimento inválido.');
+    }
+
+    try {
+      await procedimentos.doc(idProcedimento).update({'ativo': false});
+    } on FirebaseException catch (erro) {
+      throw AppException(_mensagemFirebase(erro.code, 'excluir'));
+    }
+  }
+
+  String _mensagemFirebase(String codigo, String operacao) {
+    return switch (codigo) {
+      'permission-denied' =>
+        'Você não tem permissão para $operacao este procedimento.',
+      'network-request-failed' => 'Verifique sua conexão com a internet.',
+      'unavailable' => 'O serviço está temporariamente indisponível.',
+      'not-found' => 'O procedimento não foi encontrado.',
+      'unauthenticated' => 'Sua sessão expirou. Faça login novamente.',
+      'deadline-exceeded' => 'A operação demorou muito. Tente novamente.',
+      _ => 'Não foi possível $operacao este procedimento.',
+    };
+  }
 }
 
 class AppException implements Exception {
