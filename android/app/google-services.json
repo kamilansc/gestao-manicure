@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "848604022623-pil58h84jepvptcdpnbts3hl9aprrc8o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "br.com.kamilansc.gestao_manicure",
+            "certificate_hash": "4b9454346d7501c13e36b76684a3a42b2ca0705f"
+          }
+        },
+        {
           "client_id": "848604022623-qqag1gg10vtmbunge31fblua5rs017m7.apps.googleusercontent.com",
           "client_type": 3
         }

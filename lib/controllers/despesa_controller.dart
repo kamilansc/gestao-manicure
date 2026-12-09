@@ -2,7 +2,10 @@ import '../models/despesa_model.dart';
 import '../services/despesa_service.dart';
 
 class DespesaController {
-  final DespesaService _service = DespesaService();
+  final DespesaService _service;
+
+  DespesaController({DespesaService? service})
+    : _service = service ?? DespesaService();
 
   Stream<List<DespesaModel>> carregarDespesas({required String idUsuario}) {
     final hoje = DateTime.now();
@@ -20,7 +23,8 @@ class DespesaController {
     return despesas.fold<double>(0, (soma, despesa) => soma + despesa.valor);
   }
 
-  Future<void> adicionarDespesa({
+  Future<void> salvarDespesa({
+    String? id,
     required String idUsuario,
     required String descricao,
     required String categoria,
@@ -44,6 +48,7 @@ class DespesaController {
     }
 
     final despesa = DespesaModel(
+      id: id,
       idUsuario: idUsuario,
       descricao: descricao.trim(),
       categoria: categoria.trim(),
@@ -51,6 +56,12 @@ class DespesaController {
       data: data,
     );
 
-    await _service.adicionarDespesa(despesa);
+    if (id == null) {
+      await _service.adicionarDespesa(despesa);
+    } else {
+      await _service.atualizarDespesa(despesa);
+    }
   }
+
+  Future<void> excluirDespesa(String id) => _service.excluirDespesa(id);
 }

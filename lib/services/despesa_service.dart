@@ -3,9 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/despesa_model.dart';
 
 class DespesaService {
-  final CollectionReference _despesas = FirebaseFirestore.instance.collection(
-    'despesas',
-  );
+  late final CollectionReference _despesas = FirebaseFirestore.instance
+      .collection('despesas');
 
   Stream<List<DespesaModel>> carregarDespesas({
     required String idUsuario,
@@ -27,5 +26,14 @@ class DespesaService {
 
   Future<void> adicionarDespesa(DespesaModel despesa) async {
     await _despesas.add(despesa.toMap());
+  }
+
+  Future<void> atualizarDespesa(DespesaModel despesa) async {
+    final dados = despesa.toMap()..remove('id_usuario');
+    await _despesas.doc(despesa.id!).update(dados);
+  }
+
+  Future<void> excluirDespesa(String id) async {
+    await _despesas.doc(id).delete();
   }
 }

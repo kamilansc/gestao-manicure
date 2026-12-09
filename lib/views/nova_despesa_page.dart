@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/despesa_controller.dart';
 import '../widgets/snackbar_mensagem.dart';
+import '../models/despesa_model.dart';
 
 class NovaDespesaPage extends StatefulWidget {
-  const NovaDespesaPage({super.key});
+  final DespesaModel? despesa;
+
+  const NovaDespesaPage({super.key, this.despesa});
 
   @override
   State<NovaDespesaPage> createState() => _NovaDespesaPageState();
@@ -28,6 +31,23 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
 
   bool _salvando = false;
   DateTime? _dataSelecionada;
+
+  @override
+  void initState() {
+    super.initState();
+    final despesa = widget.despesa;
+    if (despesa == null) return;
+    _descricaoController.text = despesa.descricao;
+    _categoriaController.text = despesa.categoria;
+    _valorController.text = despesa.valor
+        .toStringAsFixed(2)
+        .replaceAll('.', ',');
+    _dataSelecionada = despesa.data;
+    final dia = despesa.data.day.toString().padLeft(2, '0');
+    final mes = despesa.data.month.toString().padLeft(2, '0');
+    _dataController.text = '$dia/$mes/${despesa.data.year}';
+  }
+
   Future<void> _salvarDespesa() async {
     if (_salvando) return;
 
@@ -45,7 +65,8 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     });
 
     try {
-      await _despesaController.adicionarDespesa(
+      await _despesaController.salvarDespesa(
+        id: widget.despesa?.id,
         idUsuario: usuario.uid,
         descricao: _descricaoController.text,
         categoria: _categoriaController.text,
@@ -63,8 +84,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
           ? erro.message.toString()
           : 'Não foi possível salvar a despesa. Tente novamente.';
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(snackBarErro(mensagem));
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(mensagem));
       return;
     }
 
@@ -74,9 +94,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
 
     Navigator.pop(context);
 
-    messenger.showSnackBar(
-      snackBarSucesso('Despesa salva com sucesso!'),
-    );
+    messenger.showSnackBar(snackBarSucesso('Despesa salva com sucesso!'));
   }
 
   @override
@@ -93,7 +111,10 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
 
     final data = await showDatePicker(
       context: context,
-      initialDate: hoje,
+      initialDate:
+          (_dataSelecionada ?? hoje).isBefore(DateTime(hoje.year, hoje.month))
+          ? hoje
+          : _dataSelecionada ?? hoje,
       firstDate: DateTime(hoje.year, hoje.month, 1),
       lastDate: DateTime(hoje.year, hoje.month, hoje.day),
     );
@@ -174,7 +195,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'NOVA DESPESA',
+                      widget.despesa == null
+                          ? 'NOVA DESPESA'
+                          : 'EDITAR DESPESA',
                       style: TextStyle(
                         color: corRoxo,
                         fontSize: 13,
@@ -190,7 +213,9 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   ],
                 ),
                 Text(
-                  'Adicionar despesa',
+                  widget.despesa == null
+                      ? 'Adicionar despesa'
+                      : 'Editar despesa',
                   style: TextStyle(
                     color: corTexto,
                     fontSize: 21,
@@ -327,9 +352,13 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Salvar despesa',
-                                style: TextStyle(fontWeight: FontWeight.bold),
+                            : Text(
+                                widget.despesa == null
+                                    ? 'Salvar despesa'
+                                    : 'Salvar alterações',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                       ),
                     ),
