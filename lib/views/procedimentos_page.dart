@@ -171,8 +171,9 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                   ? const MensagemEstadoTela(
                       mensagem: 'Nenhum procedimento cadastrado.',
                     )
-                  : ListView.builder(
+                  : ListView.separated(
                       itemCount: procedimentos.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) =>
                           CardProcedimento(procedimento: procedimentos[index]),
                     ),
@@ -206,7 +207,6 @@ class CardProcedimento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
