@@ -10,7 +10,11 @@ import 'package:gestao_manicure/widgets/indicador_carregando.dart';
 import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoProcedimentoPage extends StatefulWidget {
-  const NovoProcedimentoPage({super.key});
+  const NovoProcedimentoPage({super.key, this.procedimento});
+
+  // Se estiver editando, recebe procedimento passado pela função do botão
+  // de edição do card.
+  final ProcedimentoModel? procedimento;
 
   @override
   State<NovoProcedimentoPage> createState() => _NovoProcedimentoPageState();
@@ -26,11 +30,25 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
   final _duracaoProcedimentoController = TextEditingController();
 
   bool _salvando = false;
+  late final bool _editando;
+  String? _erroDescricaoDuplicada;
 
   @override
   void initState() {
     super.initState();
     idUsuario = AuthController().usuarioAtual!.uid;
+
+    _editando = widget.procedimento != null;
+
+    final procedimento = widget.procedimento;
+
+    if (procedimento != null) {
+      _descricaoProcedimentoController.text = procedimento.descricao;
+      _precoProcedimentoController.text =
+          'R\$ ${procedimento.preco.toStringAsFixed(2).replaceAll('.', ',')}';
+      _duracaoProcedimentoController.text = procedimento.duracaoEstimada
+          .toString();
+    }
   }
 
   @override
@@ -42,12 +60,18 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     super.dispose();
   }
 
-  Future<void> _adicionarProcedimento() async {
-    final precoTexto = _precoProcedimentoController.text
+  double? _converterPreco(String valor) {
+    final texto = valor
         .replaceAll('R\$', '')
+        .replaceAll('.', '')
         .replaceAll(',', '.')
         .trim();
-    final preco = double.tryParse(precoTexto);
+
+    return double.tryParse(texto);
+  }
+
+  ProcedimentoModel _montarProcedimento() {
+    final preco = _converterPreco(_precoProcedimentoController.text);
     final duracaoEstimada = int.tryParse(
       _duracaoProcedimentoController.text.trim(),
     );
@@ -59,14 +83,17 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
       throw const FormatException();
     }
 
-    final procedimento = ProcedimentoModel(
-      idUsuario: idUsuario,
-      descricao: _descricaoProcedimentoController.text,
+    final procedimentoAtual = widget.procedimento;
+
+    return ProcedimentoModel(
+      id: procedimentoAtual?.id,
+      idUsuario: procedimentoAtual?.idUsuario ?? idUsuario,
+      descricao: _descricaoProcedimentoController.text.trim(),
       preco: preco,
       duracaoEstimada: duracaoEstimada,
+      ativo: procedimentoAtual?.ativo ?? true,
+      criadoEm: procedimentoAtual?.criadoEm,
     );
-    await _controller.adicionarProcedimento(procedimento);
-    return;
   }
 
   Future<void> _salvar() async {
@@ -77,23 +104,55 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     setState(() => _salvando = true);
 
     try {
-      await _adicionarProcedimento();
+      final procedimento = _montarProcedimento();
+
+      final descricaoExiste = await _controller.existeDescricaoAtiva(
+        idUsuario: procedimento.idUsuario,
+        descricao: procedimento.descricao,
+        idProcedimentoAtual: procedimento.id,
+      );
+
+      if (descricaoExiste) {
+        if (!mounted) return;
+
+        setState(() {
+          _erroDescricaoDuplicada =
+              'Já existe um procedimento ativo com esta descrição.';
+        });
+        _procedimentoFormKey.currentState!.validate();
+        return;
+      }
+
+      if (_editando) {
+        await _controller.editarProcedimento(procedimento);
+      } else {
+        await _controller.adicionarProcedimento(procedimento);
+      }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(snackBarSucesso('Procedimento salvo com sucesso!'));
+      final mensagem = _editando
+          ? 'Procedimento atualizado com sucesso!'
+          : 'Procedimento salvo com sucesso!';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarSucesso(mensagem));
       Navigator.of(context).pop(true);
     } on FormatException {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context)
           .showSnackBar(snackBarErro('Informe valores válidos.'));
     } on AppException catch (erro) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.mensagem));
-    } catch (erro) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        snackBarErro(
-          'Não foi possível salvar o procedimento. Tente novamente.',
-        ),
-      );
+    } catch (_) {
+      if (!mounted) return;
+
+      final mensagem = _editando
+          ? 'Não foi possível editar o procedimento. Tente novamente.'
+          : 'Não foi possível salvar o procedimento. Tente novamente.';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(mensagem));
     } finally {
       if (mounted) {
         setState(() => _salvando = false);
@@ -121,8 +180,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'NOVO PROCEDIMENTO',
+                      Text(
+                        _editando ? 'EDITAR PROCEDIMENTO' : 'NOVO PROCEDIMENTO',
                         style: TextStyle(
                           color: Color(0xFF9575CD),
                           fontSize: 13,
@@ -130,8 +189,10 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                           letterSpacing: 0.8,
                         ),
                       ),
-                      const Text(
-                        'Cadastrar Procedimento',
+                      Text(
+                        _editando
+                            ? 'Editar Procedimento'
+                            : 'Cadastrar Procedimento',
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,
@@ -164,8 +225,16 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                       rotulo: 'Descrição do Procedimento*',
                       descricao: 'Ex.: Esmaltação Comum',
                       controller: _descricaoProcedimentoController,
-                      validator: (valor) =>
-                          validarObrigatorio(valor, 'Preencha este campo.'),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      onChanged: (_) {
+                        if (_erroDescricaoDuplicada != null) {
+                          setState(() => _erroDescricaoDuplicada = null);
+                        }
+                      },
+                      validator: (valor) {
+                        return validarObrigatorio(valor, 'Preencha este campo.') ??
+                            _erroDescricaoDuplicada;
+                      },
                     ),
 
                     Row(
@@ -188,11 +257,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                                 controller: _precoProcedimentoController,
                                 keyboardType: TextInputType.number,
                                 validator: (valor) {
-                                  final texto = (valor ?? '')
-                                      .replaceAll(RegExp(r'[^0-9]'), '')
-                                      .replaceAll(',', '.');
-
-                                  final preco = double.tryParse(texto);
+                                  final preco = _converterPreco(valor ?? '');
 
                                   if (preco == null) {
                                     return 'Preencha este campo.';
@@ -304,6 +369,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     TextInputType? tipoTeclado,
     required TextEditingController controller,
     required String? Function(String?)? validator,
+    AutovalidateMode? autovalidateMode,
+    void Function(String)? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,6 +382,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          onChanged: onChanged,
+          autovalidateMode: autovalidateMode,
           keyboardType: tipoTeclado ?? TextInputType.text,
           validator: validator,
           decoration: InputDecoration(

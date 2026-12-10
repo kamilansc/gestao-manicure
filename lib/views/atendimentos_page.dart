@@ -3,6 +3,7 @@ import '../utils/formatadores.dart';
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
+import 'package:gestao_manicure/widgets/dialogo_confirmacao_exclusao.dart';
 import 'package:gestao_manicure/widgets/divisor_pontilhado.dart';
 import 'package:gestao_manicure/widgets/endereco_atendimento.dart';
 import 'package:gestao_manicure/models/atendimento_model.dart';
@@ -82,32 +83,12 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   Future<void> _confirmarExclusao(AtendimentoModel atendimento) async {
     final confirmado = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Excluir atendimento'),
-        content: Text(
-          'Deseja excluir o atendimento de ${atendimento.nomeCliente} '
-          'às ${formatarHora(atendimento.data)}? '
-          'Esta ação não pode ser desfeita.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red.shade600,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('Excluir'),
-          ),
-        ],
+      builder: (context) => DialogoConfirmacaoExclusao(
+        titulo: 'Excluir atendimento',
+        mensagem:
+            'Deseja excluir o atendimento de ${atendimento.nomeCliente} '
+            'às ${formatarHora(atendimento.data)}? '
+            'Esta ação não pode ser desfeita.',
       ),
     );
 
