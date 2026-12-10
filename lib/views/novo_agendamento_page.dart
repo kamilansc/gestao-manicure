@@ -438,6 +438,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                 controller: _nomeController,
                 decoration: InputDecoration(
                   hintText: 'Ex: Mariana Silva',
+                  errorText: _erroNome,
+                  errorStyle: const TextStyle(color: Colors.red, fontSize: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -448,16 +450,16 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                       width: 2.0,
                     ),
                   ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
                 ),
               ),
-
-              if (_erroNome != null) ...[
-                const SizedBox(height: 5),
-                Text(
-                  _erroNome!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
-                ),
-              ],
 
               const SizedBox(height: 15),
 
@@ -481,6 +483,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           readOnly: true,
                           decoration: InputDecoration(
                             hintText: 'Ex: 01/01/2027',
+                            errorText: _erroData,
+                            errorStyle: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
                             suffixIcon: const Icon(
                               Icons.calendar_month,
                               size: 20,
@@ -493,6 +500,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                               borderSide: const BorderSide(
                                 color: Color.fromARGB(255, 252, 108, 133),
                                 width: 2.0,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red,
+                                width: 2,
                               ),
                             ),
                           ),
@@ -515,16 +533,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             }
                           },
                         ),
-                        if (_erroData != null) ...[
-                          const SizedBox(height: 5),
-                          Text(
-                            _erroData!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -549,6 +557,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           readOnly: true,
                           decoration: InputDecoration(
                             hintText: 'Ex:14:30',
+                            errorText: _erroHorario,
+                            errorStyle: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
                             suffixIcon: const Icon(Icons.access_time, size: 20),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -558,6 +571,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                               borderSide: const BorderSide(
                                 color: Color.fromARGB(255, 252, 108, 133),
                                 width: 2.0,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red,
+                                width: 2,
                               ),
                             ),
                           ),
@@ -582,17 +606,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             }
                           },
                         ),
-
-                        if (_erroHorario != null) ...[
-                          const SizedBox(height: 5),
-                          Text(
-                            _erroHorario!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -606,18 +619,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
               ),
               CampoEndereco(
                 controller: _enderecoController,
+                errorText: _erroEndereco,
                 onLocalizacaoAlterada: (localizacao) {
                   _localizacaoSelecionada = localizacao;
                 },
               ),
-
-              if (_erroEndereco != null) ...[
-                const SizedBox(height: 5),
-                Text(
-                  _erroEndereco!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
-                ),
-              ],
 
               const SizedBox(height: 20),
 

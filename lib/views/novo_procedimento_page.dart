@@ -232,7 +232,10 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                         }
                       },
                       validator: (valor) {
-                        return validarObrigatorio(valor, 'Preencha este campo.') ??
+                        return validarObrigatorio(
+                              valor,
+                              'Informe a descrição.',
+                            ) ??
                             _erroDescricaoDuplicada;
                       },
                     ),
@@ -260,7 +263,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                                   final preco = _converterPreco(valor ?? '');
 
                                   if (preco == null) {
-                                    return 'Preencha este campo.';
+                                    return 'Informe o preço.';
                                   }
                                   if (preco <= 0) {
                                     return 'Deve ser maior que zero.';
@@ -275,10 +278,26 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                                   ),
                                 ],
                                 decoration: InputDecoration(
-                                  errorStyle: TextStyle(fontSize: 10),
+                                  errorStyle: const TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 10,
+                                  ),
                                   hintText: 'R\$ 0,00',
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(
+                                      color: Colors.red,
+                                      width: 2,
+                                    ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
@@ -301,7 +320,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                             validator: (valor) {
                               final duracao = int.tryParse(valor?.trim() ?? '');
                               if (duracao == null) {
-                                return 'Preencha este campo.';
+                                return 'Informe a duração.';
                               }
                               if (duracao <= 0) {
                                 return 'Deve ser maior que zero.';
@@ -387,7 +406,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
           keyboardType: tipoTeclado ?? TextInputType.text,
           validator: validator,
           decoration: InputDecoration(
-            errorStyle: const TextStyle(fontSize: 10),
+            errorStyle: const TextStyle(color: Colors.red, fontSize: 10),
             hintText: descricao ?? '',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
             focusedBorder: OutlineInputBorder(
@@ -396,6 +415,14 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                 color: Color.fromARGB(255, 252, 108, 133),
                 width: 1.0,
               ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
             ),
           ),
         ),

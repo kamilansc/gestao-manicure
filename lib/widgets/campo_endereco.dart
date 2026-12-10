@@ -127,6 +127,7 @@ class _CampoEnderecoState extends State<CampoEndereco> {
             filled: true,
             fillColor: Colors.white,
             errorText: widget.errorText,
+            errorStyle: const TextStyle(color: Colors.red, fontSize: 12),
             prefixIcon: const Icon(Icons.location_on_outlined, color: _rosa),
             suffixIcon: _buscando || _selecionando
                 ? const Padding(
@@ -149,6 +150,14 @@ class _CampoEnderecoState extends State<CampoEndereco> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: _rosa, width: 2),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
             ),
           ),
         ),
