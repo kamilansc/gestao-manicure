@@ -5,8 +5,10 @@ import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/views/novo_procedimento_page.dart';
 import 'package:gestao_manicure/widgets/botao_acao.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
+import 'package:gestao_manicure/widgets/dialogo_confirmacao_exclusao.dart';
 import 'package:gestao_manicure/widgets/divisor_pontilhado.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class ProcedimentosPage extends StatefulWidget {
   const ProcedimentosPage({super.key});
@@ -22,12 +24,61 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
   final Color corRosaGoiaba = Color.fromARGB(255, 220, 105, 137);
 
   final _campoDeBuscaController = TextEditingController();
+  String _textoBusca = '';
 
   final ProcedimentoController _controller = ProcedimentoController();
   late Stream<List<ProcedimentoModel>> _procedimentosStream;
 
   void _buscarProcedimentos(String texto) {
-    // Envia o texto para a controller da tela
+    setState(() {
+      _textoBusca = texto.trim().toLowerCase();
+    });
+  }
+
+  Future<void> _confirmarExclusao(ProcedimentoModel procedimento) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => DialogoConfirmacaoExclusao(
+        titulo: 'Excluir procedimento',
+        mensagem: 'Deseja excluir o procedimento "${procedimento.descricao}"?',
+      ),
+    );
+
+    if (confirmado != true || !mounted) return;
+
+    try {
+      await _controller.excluirProcedimento(procedimento.id!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarSucesso('Procedimento excluído com sucesso!'));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(snackBarErro('Não foi possível excluir o procedimento.'));
+    }
+  }
+
+  void _editarProcedimento(ProcedimentoModel procedimento) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            child: NovoProcedimentoPage(procedimento: procedimento),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -64,7 +115,7 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                         return Dialog(
                           backgroundColor: Colors.white,
                           insetPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
+                            horizontal: 12,
                             vertical: 24,
                           ),
 
@@ -148,6 +199,13 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
           return Center(child: CircularProgressIndicator(color: corMelancia));
         }
         final procedimentos = snapshot.data ?? <ProcedimentoModel>[];
+
+        // Passa a utilizar procedimentos filtrados para mostrar a lista de
+        // procedimentos de acordo com a busca.
+        final procedimentosFiltrados = procedimentos.where((procedimento) {
+          return procedimento.descricao.toLowerCase().contains(_textoBusca);
+        }).toList();
+
         return Column(
           children: [
             Padding(
@@ -160,22 +218,31 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    '${procedimentos.length.toString()} ${procedimentos.length == 1 ? 'item' : 'itens'}',
+                    '${procedimentosFiltrados.length.toString()} ${procedimentosFiltrados.length == 1 ? 'item' : 'itens'}',
                     style: const TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: procedimentos.isEmpty
-                  ? const MensagemEstadoTela(
-                      mensagem: 'Nenhum procedimento cadastrado.',
+              child: procedimentosFiltrados.isEmpty
+                  ? MensagemEstadoTela(
+                      mensagem: _textoBusca.isEmpty
+                          ? 'Nenhum procedimento cadastrado.'
+                          : 'Nenhum procedimento encontrado.',
                     )
                   : ListView.separated(
-                      itemCount: procedimentos.length,
+                      itemCount: procedimentosFiltrados.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) =>
-                          CardProcedimento(procedimento: procedimentos[index]),
+                      itemBuilder: (context, index) {
+                        final procedimento = procedimentosFiltrados[index];
+
+                        return CardProcedimento(
+                          procedimento: procedimento,
+                          onExcluir: () => _confirmarExclusao(procedimento),
+                          onEditar: () => _editarProcedimento(procedimento),
+                        );
+                      },
                     ),
             ),
           ],
@@ -186,13 +253,21 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
 }
 
 class CardProcedimento extends StatelessWidget {
-  const CardProcedimento({super.key, required this.procedimento});
+  const CardProcedimento({
+    super.key,
+    required this.procedimento,
+    required this.onExcluir,
+    required this.onEditar,
+  });
 
   final Color corRosaClaro = const Color.fromARGB(255, 240, 227, 233);
   final Color corRosaGoiaba = const Color.fromARGB(255, 220, 105, 137);
   final Color corRosaFramboesa = const Color.fromARGB(255, 190, 75, 105);
   final Color corLilas = const Color.fromARGB(255, 155, 123, 234);
+
   final ProcedimentoModel procedimento;
+  final Future<void> Function() onExcluir;
+  final void Function() onEditar;
 
   String formataDuracaoEstimada(int duracaoEstimada) {
     int horas = duracaoEstimada ~/ 60;
@@ -271,14 +346,14 @@ class CardProcedimento extends StatelessWidget {
                   icone: Icons.edit,
                   cor: corLilas,
                   dica: 'Editar',
-                  onPressed: () {},
+                  onPressed: onEditar,
                 ),
                 const SizedBox(width: 10),
                 BotaoAcao(
                   icone: Icons.delete_outline,
                   cor: const Color(0xFFD83C58),
                   dica: 'Excluir',
-                  onPressed: () {},
+                  onPressed: onExcluir,
                 ),
               ],
             ),
