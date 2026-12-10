@@ -29,6 +29,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
 
   bool _salvando = false;
   late final bool _editando;
+  String? _erroDescricaoDuplicada;
 
   @override
   void initState() {
@@ -102,6 +103,23 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
 
     try {
       final procedimento = _montarProcedimento();
+
+      final descricaoExiste = await _controller.existeDescricaoAtiva(
+        idUsuario: procedimento.idUsuario,
+        descricao: procedimento.descricao,
+        idProcedimentoAtual: procedimento.id,
+      );
+
+      if (descricaoExiste) {
+        if (!mounted) return;
+
+        setState(() {
+          _erroDescricaoDuplicada =
+              'Já existe um procedimento ativo com esta descrição.';
+        });
+        _procedimentoFormKey.currentState!.validate();
+        return;
+      }
 
       if (_editando) {
         await _controller.editarProcedimento(procedimento);
@@ -205,11 +223,18 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                       rotulo: 'Descrição do Procedimento*',
                       descricao: 'Ex.: Esmaltação Comum',
                       controller: _descricaoProcedimentoController,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      onChanged: (_) {
+                        if (_erroDescricaoDuplicada != null) {
+                          setState(() => _erroDescricaoDuplicada = null);
+                        }
+                      },
                       validator: (valor) {
                         final descricao = valor?.trim() ?? '';
-                        return descricao.isEmpty || valor == null
-                            ? 'Preencha este campo.'
-                            : null;
+                        if (descricao.isEmpty) {
+                          return 'Preencha este campo.';
+                        }
+                        return _erroDescricaoDuplicada;
                       },
                     ),
 
@@ -345,6 +370,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     TextInputType? tipoTeclado,
     required TextEditingController controller,
     required String? Function(String?)? validator,
+    AutovalidateMode? autovalidateMode,
+    void Function(String)? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,6 +383,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          onChanged: onChanged,
+          autovalidateMode: autovalidateMode,
           keyboardType: tipoTeclado ?? TextInputType.text,
           validator: validator,
           decoration: InputDecoration(

@@ -18,6 +18,27 @@ class ProcedimentoService {
         );
   }
 
+  Future<bool> existeDescricaoAtiva({
+    required String idUsuario,
+    required String descricao,
+    String? idProcedimentoAtual,
+  }) async {
+    try {
+      final snapshot = await procedimentos
+          .where('ativo', isEqualTo: true)
+          .where('id_usuario', isEqualTo: idUsuario)
+          .where('descricao', isEqualTo: descricao.trim())
+          .limit(1)
+          .get();
+
+      return snapshot.docs.any((doc) => doc.id != idProcedimentoAtual);
+    } on FirebaseException catch (erro) {
+      throw AppException(
+        _mensagemFirebase(erro.code, 'verificar o procedimento'),
+      );
+    }
+  }
+
   Future<void> adicionarProcedimento(ProcedimentoModel procedimento) async {
     try {
       await procedimentos.add({
