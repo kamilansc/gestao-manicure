@@ -421,92 +421,15 @@ class _CadastroPageState extends State<CadastroPage> {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                   ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          'Criar conta',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        CampoAuth(
-                          controller: _nomeController,
-                          rotulo: 'Nome',
-                          icone: Icons.person_outline,
-                          textCapitalization: TextCapitalization.words,
-                          enabled: !_carregando,
-                          validator: (valor) =>
-                              validarObrigatorio(valor, 'Informe seu nome.'),
-                        ),
-                        const SizedBox(height: 12),
-                        CampoAuth(
-                          controller: _emailController,
-                          rotulo: 'E-mail',
-                          icone: Icons.mail_outline,
-                          keyboardType: TextInputType.emailAddress,
-                          enabled: !_carregando,
-                          validator: (valor) {
-                            final email = valor?.trim() ?? '';
-                            if (email.isEmpty) return 'Informe seu e-mail.';
-                            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                .hasMatch(email)) {
-                              return 'E-mail inválido.';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        CampoAuth(
-                          controller: _senhaController,
-                          rotulo: 'Senha',
-                          icone: Icons.lock_outline,
-                          obscureText: _ocultarSenha,
-                          enabled: !_carregando,
-                          sufixo: IconButton(
-                            iconSize: 20,
-                            visualDensity: VisualDensity.compact,
-                            icon: Icon(
-                              _ocultarSenha
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: Colors.grey.shade600,
-                            ),
-                            onPressed: () =>
-                                setState(() => _ocultarSenha = !_ocultarSenha),
-                          ),
-                          validator: (valor) =>
-                              (valor == null || valor.length < 6)
-                              ? 'A senha deve ter pelo menos 6 caracteres.'
-                              : null,
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _carregando ? null : _cadastrarComEmail,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: corMelancia,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(44),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            textStyle: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                          child: _cadastroEmAndamento == _TipoCadastro.email
-                              ? indicadorCarregando(Colors.white)
-                              : const Text('Cadastrar'),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 24),
+                  CampoAuth(
+                    controller: _nomeController,
+                    rotulo: 'Nome',
+                    icone: Icons.person_outline,
+                    textCapitalization: TextCapitalization.words,
+                    enabled: !_cadastroEmAndamento,
+                    validator: (valor) =>
+                        validarObrigatorio(valor, 'Informe seu nome.'),
                   ),
                   const SizedBox(height: 12),
                   CampoAuth(
