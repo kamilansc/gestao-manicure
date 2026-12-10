@@ -49,6 +49,20 @@ class AtendimentoController {
     );
   }
 
+  Stream<List<AtendimentoModel>> carregarAtendimentosDeUmMes({
+    required String idUsuario,
+    required DateTime mes,
+  }) {
+    final inicio = DateTime(mes.year, mes.month, 1);
+    final fim = DateTime(mes.year, mes.month + 1, 1);
+
+    return _service.carregarAtendimentos(
+      idUsuario: idUsuario,
+      inicio: inicio,
+      fim: fim,
+    );
+  }
+
   Future<void> criarAgendamento({
     required String idUsuario,
     required String nomeCliente,
@@ -76,7 +90,20 @@ class AtendimentoController {
       procedimentos: _converterProcedimentos(procedimentos),
     );
 
+
     await _service.adicionarAtendimento(atendimento);
+  }
+
+  Set<DateTime> extrairDiasComAtendimento(
+    List<AtendimentoModel> atendimentos,
+  ) {
+    return atendimentos.map((atendimento) {
+      return DateTime(
+        atendimento.data.year,
+        atendimento.data.month,
+        atendimento.data.day,
+      );
+    }).toSet();
   }
 
   // ---------- Edição e exclusão ----------
