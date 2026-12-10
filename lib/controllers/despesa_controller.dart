@@ -6,11 +6,13 @@ class DespesaController {
 
   DespesaController({DespesaService? service})
     : _service = service ?? DespesaService();
-
-  Stream<List<DespesaModel>> carregarDespesas({required String idUsuario}) {
-    final hoje = DateTime.now();
-    final inicio = DateTime(hoje.year, hoje.month);
-    final fim = DateTime(hoje.year, hoje.month + 1);
+  Stream<List<DespesaModel>> carregarDespesas({
+    required String idUsuario,
+    DateTime? mes,
+  }) {
+    final periodo = mes ?? DateTime.now();
+    final inicio = DateTime(periodo.year, periodo.month);
+    final fim = DateTime(periodo.year, periodo.month + 1);
 
     return _service.carregarDespesas(
       idUsuario: idUsuario,
@@ -40,11 +42,10 @@ class DespesaController {
     }
 
     final hoje = DateTime.now();
-    final inicioMes = DateTime(hoje.year, hoje.month, 1);
     final amanha = DateTime(hoje.year, hoje.month, hoje.day + 1);
 
-    if (data.isBefore(inicioMes) || !data.isBefore(amanha)) {
-      throw ArgumentError('Selecione uma data deste mês até hoje.');
+    if (!data.isBefore(amanha)) {
+      throw ArgumentError('Selecione uma data até hoje.');
     }
 
     final despesa = DespesaModel(
@@ -64,4 +65,10 @@ class DespesaController {
   }
 
   Future<void> excluirDespesa(String id) => _service.excluirDespesa(id);
+
+  Set<DateTime> extrairDiasComDespesa(List<DespesaModel> despesas) {
+    return despesas.map((despesa) {
+      return DateTime(despesa.data.year, despesa.data.month, despesa.data.day);
+    }).toSet();
+  }
 }

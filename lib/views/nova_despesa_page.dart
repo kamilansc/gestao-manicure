@@ -112,11 +112,8 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
 
     final data = await showDatePicker(
       context: context,
-      initialDate:
-          (_dataSelecionada ?? hoje).isBefore(DateTime(hoje.year, hoje.month))
-          ? hoje
-          : _dataSelecionada ?? hoje,
-      firstDate: DateTime(hoje.year, hoje.month, 1),
+      initialDate: _dataSelecionada ?? hoje,
+      firstDate: DateTime(1900),
       lastDate: DateTime(hoje.year, hoje.month, hoje.day),
     );
 
