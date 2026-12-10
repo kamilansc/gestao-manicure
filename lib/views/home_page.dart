@@ -32,6 +32,8 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: IndexedStack(index: _indiceSelecionado, children: _paginas),
       bottomNavigationBar: BottomNavigationBar(
+        selectedLabelStyle: const TextStyle(fontSize: 13),
+        unselectedLabelStyle: const TextStyle(fontSize: 12),
         currentIndex: _indiceSelecionado,
         selectedItemColor: const Color.fromARGB(255, 252, 108, 133),
         type: BottomNavigationBarType.fixed,
