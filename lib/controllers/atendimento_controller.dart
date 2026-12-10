@@ -339,15 +339,4 @@ class AtendimentoController {
     if (valor == valor.roundToDouble()) return valor.toStringAsFixed(0);
     return valor.toStringAsFixed(2).replaceAll('.', ',');
   }
-
-  /// Valor em reais: "R\$ 80,00".
-  String formatarMoeda(double valor) =>
-      'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
-
-  /// Horário no formato "14:00".
-  String formatarHora(DateTime data) {
-    final hora = data.hour.toString().padLeft(2, '0');
-    final minuto = data.minute.toString().padLeft(2, '0');
-    return '$hora:$minuto';
-  }
 }

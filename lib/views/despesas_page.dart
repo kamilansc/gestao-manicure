@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 
@@ -161,7 +163,6 @@ class _DespesasPageState extends State<DespesasPage> {
   }
 
   Widget _resumoDoMes(double total) {
-    final totalFormatado = total.toStringAsFixed(2).replaceAll('.', ',');
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -180,7 +181,7 @@ class _DespesasPageState extends State<DespesasPage> {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'R\$ $totalFormatado',
+                  formatarMoeda(total),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 28,

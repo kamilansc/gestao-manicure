@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
@@ -43,9 +45,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
         .toStringAsFixed(2)
         .replaceAll('.', ',');
     _dataSelecionada = despesa.data;
-    final dia = despesa.data.day.toString().padLeft(2, '0');
-    final mes = despesa.data.month.toString().padLeft(2, '0');
-    _dataController.text = '$dia/$mes/${despesa.data.year}';
+    _dataController.text = formatarData(despesa.data);
   }
 
   Future<void> _salvarDespesa() async {
@@ -124,10 +124,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     setState(() {
       _dataSelecionada = data;
 
-      final dia = data.day.toString().padLeft(2, '0');
-      final mes = data.month.toString().padLeft(2, '0');
-
-      _dataController.text = '$dia/$mes/${data.year}';
+      _dataController.text = formatarData(data);
     });
   }
 

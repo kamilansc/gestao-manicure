@@ -57,12 +57,6 @@ class FinanceiroController {
 
   // ---------- Formatação ----------
 
-  /// Valor em reais: "R$ 80,00" ou "-R$ 80,00".
-  String formatarMoeda(double valor) {
-    final sinal = valor < 0 ? '-' : '';
-    return '${sinal}R\$ ${valor.abs().toStringAsFixed(2).replaceAll('.', ',')}';
-  }
-
   /// Percentual com uma casa decimal: "35,2%".
   String formatarPercentual(double valor) =>
       '${valor.toStringAsFixed(1).replaceAll('.', ',')}%';

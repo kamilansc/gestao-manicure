@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
@@ -58,12 +60,6 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
     return '${diasDaSemana[data.weekday - 1]}, ${data.day} ${meses[data.month - 1]}';
   }
 
-  String _formatarHora(DateTime data) {
-    final hora = data.hour.toString();
-    final minuto = data.minute.toString().padLeft(2, '0');
-    return '$hora:$minuto';
-  }
-
   String _formatarDuracaoEstimada(int duracaoEstimada) {
     final horas = duracaoEstimada ~/ 60;
     final min = duracaoEstimada - horas * 60;
@@ -73,9 +69,6 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
         ? '$min min'
         : '${horas}h';
   }
-
-  String _formatarValor(double valor) =>
-      'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
 
   void _editarAtendimento(AtendimentoModel atendimento) {
     showModalBottomSheet(
@@ -94,7 +87,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
         title: const Text('Excluir atendimento'),
         content: Text(
           'Deseja excluir o atendimento de ${atendimento.nomeCliente} '
-          'às ${_formatarHora(atendimento.data)}? '
+          'às ${formatarHora(atendimento.data)}? '
           'Esta ação não pode ser desfeita.',
         ),
         actions: [
@@ -302,7 +295,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  _formatarHora(atendimento.data),
+                  formatarHora(atendimento.data),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
@@ -404,7 +397,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                       ),
                     ),
                     Text(
-                      _formatarValor(
+                      formatarMoeda(
                         atendimento.valorRecebido ??
                             atendimento.valorTotalPrevisto,
                       ),
