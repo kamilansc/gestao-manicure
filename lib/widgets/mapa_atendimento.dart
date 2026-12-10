@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/localizacao_service.dart';
 import '../utils/resumir_endereco.dart';
 import 'snackbar_mensagem.dart';
+import '../models/rota_model.dart';
+import '../services/rota_service.dart';
 
 class MapaAtendimento extends StatefulWidget {
   final double latitude;
@@ -32,15 +34,27 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
   bool _buscandoLocalizacao = false;
   String? _erroLocalizacao;
   bool _satelite = false;
+  final _rotaService = RotaService();
 
+  RotaModel? _rota;
+  bool _calculandoRota = false;
   LatLng get _destino => LatLng(widget.latitude, widget.longitude);
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _alternarMinhaLocalizacao();
+    });
+  }
+
   Future<void> _alternarMinhaLocalizacao() async {
-    if (_buscandoLocalizacao) return;
-    // O mesmo botão desliga a linha e volta ao destino quando a origem já está visível.
+    if (_buscandoLocalizacao || _calculandoRota) return;
+    // O mesmo botão oculta a localização e a rota e volta ao destino.
     if (_origem != null) {
       setState(() {
         _origem = null;
+        _rota = null;
         _erroLocalizacao = null;
       });
       await _mapaController?.animateCamera(
@@ -58,6 +72,8 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
       if (!mounted) return;
       setState(() => _origem = LatLng(posicao.latitude, posicao.longitude));
       await _enquadrarPontos();
+      if (!mounted) return;
+      await _calcularRota();
     } on StateError catch (erro) {
       if (mounted) setState(() => _erroLocalizacao = erro.message);
     } on TimeoutException {
@@ -79,6 +95,54 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
     }
   }
 
+  Future<void> _calcularRota() async {
+    if (_calculandoRota || _rota != null) return;
+
+    final origem = _origem;
+
+    if (origem == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        snackBarErro('Mostre sua localização antes de calcular a rota.'),
+      );
+      return;
+    }
+
+    setState(() {
+      _calculandoRota = true;
+    });
+
+    try {
+      final rota = await _rotaService.calcularRota(
+        origem: origem,
+        destino: _destino,
+      );
+
+      // Descarta a resposta se o modal fechou ou a origem mudou durante a consulta.
+      if (!mounted || _origem != origem) return;
+
+      setState(() {
+        _rota = rota;
+      });
+      await _enquadrarPontos();
+    } on StateError catch (erro) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.message));
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        snackBarErro('Não foi possível calcular a rota. Tente novamente.'),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _calculandoRota = false;
+        });
+      }
+    }
+  }
+
   Future<void> _enquadrarPontos() async {
     final origem = _origem;
     final controller = _mapaController;
@@ -88,17 +152,20 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
       await controller.animateCamera(CameraUpdate.newLatLngZoom(_destino, 17));
       return;
     }
-    // Os menores e maiores valores formam os limites que enquadram os dois pontos.
+    // Inclui as curvas do trajeto para que a câmera enquadre toda a rota.
+    final pontos = [origem, _destino, ...?_rota?.pontos];
+    final latitudes = pontos.map((ponto) => ponto.latitude);
+    final longitudes = pontos.map((ponto) => ponto.longitude);
     await controller.animateCamera(
       CameraUpdate.newLatLngBounds(
         LatLngBounds(
           southwest: LatLng(
-            math.min(origem.latitude, widget.latitude),
-            math.min(origem.longitude, widget.longitude),
+            latitudes.reduce(math.min),
+            longitudes.reduce(math.min),
           ),
           northeast: LatLng(
-            math.max(origem.latitude, widget.latitude),
-            math.max(origem.longitude, widget.longitude),
+            latitudes.reduce(math.max),
+            longitudes.reduce(math.max),
           ),
         ),
         40,
@@ -153,15 +220,14 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        snackBarErro('Não foi possível abrir o Google Maps.'),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarErro('Não foi possível abrir o Google Maps.'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final origem = _origem;
+    final rota = _rota;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F9),
@@ -221,11 +287,49 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _cabecalhoEndereco(),
-            if (_erroLocalizacao != null || origem != null)
+            if (_erroLocalizacao != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  _erroLocalizacao ?? 'Linha direta até o atendimento. Não indica o caminho pelas ruas.',
+                  _erroLocalizacao!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF66545E),
+                  ),
+                ),
+              ),
+            if (_buscandoLocalizacao || _calculandoRota)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF9B7BEA),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _calculandoRota
+                          ? 'Calculando trajeto...'
+                          : 'Obtendo sua localização...',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF66545E),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (rota != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '${(rota.distanciaMetros / 1000).toStringAsFixed(1).replaceAll('.', ',')} km'
+                  ' • aproximadamente ${(rota.duracaoSegundos / 60).ceil()} min',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF66545E),
@@ -271,6 +375,7 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
   Widget _construirMapa() {
     final destino = _destino;
     final origem = _origem;
+    final rota = _rota;
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: Stack(
@@ -281,6 +386,7 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
             mapType: _satelite ? MapType.hybrid : MapType.normal,
             onMapCreated: (controller) {
               _mapaController = controller;
+              if (_origem != null) _enquadrarPontos();
             },
             initialCameraPosition: CameraPosition(target: destino, zoom: 17),
             markers: {
@@ -303,15 +409,12 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
               ),
             },
             polylines: {
-              // São só dois pontos ligados: esta linha não é uma rota pelas ruas.
-              if (origem != null)
+              if (rota != null)
                 Polyline(
-                  polylineId: const PolylineId('linha_direta'),
-                  points: [origem, destino],
+                  polylineId: const PolylineId('rota'),
+                  points: rota.pontos,
                   color: const Color(0xFF9B7BEA),
-                  width: 4,
-                  geodesic: true,
-                  patterns: [PatternItem.dash(12), PatternItem.gap(8)],
+                  width: 5,
                 ),
             },
           ),
@@ -352,7 +455,9 @@ class _MapaAtendimentoState extends State<MapaAtendimento> {
             tooltip: origem == null
                 ? 'Mostrar minha localização'
                 : 'Ocultar minha localização e linha',
-            onPressed: _buscandoLocalizacao ? null : _alternarMinhaLocalizacao,
+            onPressed: _buscandoLocalizacao || _calculandoRota
+                ? null
+                : _alternarMinhaLocalizacao,
             icone: _buscandoLocalizacao
                 ? const SizedBox(
                     width: 18,
