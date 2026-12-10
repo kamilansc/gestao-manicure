@@ -34,7 +34,22 @@ class AtendimentoController {
     );
   }
 
+  /// Atendimentos do usuário no mês atual (usado no painel financeiro).
   Stream<List<AtendimentoModel>> carregarAtendimentosDoMes({
+    required String idUsuario,
+  }) {
+    final hoje = DateTime.now();
+    final inicio = DateTime(hoje.year, hoje.month);
+    final fim = DateTime(hoje.year, hoje.month + 1);
+
+    return _service.carregarAtendimentos(
+      idUsuario: idUsuario,
+      inicio: inicio,
+      fim: fim,
+    );
+  }
+
+  Stream<List<AtendimentoModel>> carregarAtendimentosDeUmMes({
     required String idUsuario,
     required DateTime mes,
   }) {
@@ -103,9 +118,7 @@ class AtendimentoController {
     final cadastrados = await _procedimentoController
         .carregarProcedimentos(atendimento.idUsuario)
         .first;
-    final duracaoPorId = {
-      for (final p in cadastrados) p.id: p.duracaoEstimada,
-    };
+    final duracaoPorId = {for (final p in cadastrados) p.id: p.duracaoEstimada};
 
     final duracaoConhecida = atendimento.procedimentos.fold<int>(
       0,
@@ -352,16 +365,5 @@ class AtendimentoController {
   String formatarValorCampo(double valor) {
     if (valor == valor.roundToDouble()) return valor.toStringAsFixed(0);
     return valor.toStringAsFixed(2).replaceAll('.', ',');
-  }
-
-  /// Valor em reais: "R\$ 80,00".
-  String formatarMoeda(double valor) =>
-      'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
-
-  /// Horário no formato "14:00".
-  String formatarHora(DateTime data) {
-    final hora = data.hour.toString().padLeft(2, '0');
-    final minuto = data.minute.toString().padLeft(2, '0');
-    return '$hora:$minuto';
   }
 }

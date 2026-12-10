@@ -1,3 +1,6 @@
+import '../utils/validadores.dart';
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
@@ -43,9 +46,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
         .toStringAsFixed(2)
         .replaceAll('.', ',');
     _dataSelecionada = despesa.data;
-    final dia = despesa.data.day.toString().padLeft(2, '0');
-    final mes = despesa.data.month.toString().padLeft(2, '0');
-    _dataController.text = '$dia/$mes/${despesa.data.year}';
+    _dataController.text = formatarData(despesa.data);
   }
 
   Future<void> _salvarDespesa() async {
@@ -124,10 +125,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     setState(() {
       _dataSelecionada = data;
 
-      final dia = data.day.toString().padLeft(2, '0');
-      final mes = data.month.toString().padLeft(2, '0');
-
-      _dataController.text = '$dia/$mes/${data.year}';
+      _dataController.text = formatarData(data);
     });
   }
 
@@ -160,13 +158,6 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
         borderSide: BorderSide(color: corBordaFoco, width: 2),
       ),
     );
-  }
-
-  String? _validarObrigatorio(String? valor, String mensagem) {
-    if (valor == null || valor.trim().isEmpty) {
-      return mensagem;
-    }
-    return null;
   }
 
   @override
@@ -232,7 +223,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   controller: _descricaoController,
                   decoration: _decoracaoCampo(dica: 'Ex: Caixa de luvas'),
                   validator: (valor) =>
-                      _validarObrigatorio(valor, 'Informe a descrição.'),
+                      validarObrigatorio(valor, 'Informe a descrição.'),
                 ),
                 const SizedBox(height: 16),
                 _tituloCampo('Categoria'),
@@ -242,7 +233,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _decoracaoCampo(dica: 'Ex: Descartáveis'),
                   validator: (valor) =>
-                      _validarObrigatorio(valor, 'Informe a categoria.'),
+                      validarObrigatorio(valor, 'Informe a categoria.'),
                 ),
                 const SizedBox(height: 16),
 

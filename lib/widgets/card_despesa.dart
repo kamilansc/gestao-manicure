@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/despesa_model.dart';
@@ -20,9 +22,6 @@ class CardDespesa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dia = despesa.data.day.toString().padLeft(2, '0');
-    final mes = despesa.data.month.toString().padLeft(2, '0');
-    final valor = despesa.valor.toStringAsFixed(2).replaceAll('.', ',');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -50,7 +49,7 @@ class CardDespesa extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$dia/$mes/${despesa.data.year}',
+                      formatarData(despesa.data),
                       style: TextStyle(
                         color: Colors.grey.shade500,
                         fontSize: 12,
@@ -107,7 +106,7 @@ class CardDespesa extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'R\$ $valor',
+                    formatarMoeda(despesa.valor),
                     style: const TextStyle(
                       color: Color(0xFFDC6989),
                       fontSize: 18,

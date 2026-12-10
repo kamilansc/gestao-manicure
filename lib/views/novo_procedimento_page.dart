@@ -1,3 +1,5 @@
+import '../utils/validadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
@@ -5,20 +7,20 @@ import 'package:gestao_manicure/controllers/procedimento_controller.dart';
 import 'package:gestao_manicure/models/procedimento_model.dart';
 import 'package:gestao_manicure/services/procedimento_service.dart';
 import 'package:gestao_manicure/widgets/indicador_carregando.dart';
+import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
 
 class NovoProcedimentoPage extends StatefulWidget {
-  const NovoProcedimentoPage({super.key});
+  const NovoProcedimentoPage({super.key, this.procedimento});
+
+  // Se estiver editando, recebe procedimento passado pela função do botão
+  // de edição do card.
+  final ProcedimentoModel? procedimento;
 
   @override
   State<NovoProcedimentoPage> createState() => _NovoProcedimentoPageState();
 }
 
 class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
-  final _corSucesso = Color(0xFF388E3C);
-  final _fundoSucesso = Color(0xFFE8F5E9);
-  final _corErro = Color(0xFFD83C58);
-  final _fundoErro = Color(0xFFFFF5F7);
-
   final ProcedimentoController _controller = ProcedimentoController();
   late final String idUsuario;
 
@@ -28,11 +30,25 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
   final _duracaoProcedimentoController = TextEditingController();
 
   bool _salvando = false;
+  late final bool _editando;
+  String? _erroDescricaoDuplicada;
 
   @override
   void initState() {
     super.initState();
     idUsuario = AuthController().usuarioAtual!.uid;
+
+    _editando = widget.procedimento != null;
+
+    final procedimento = widget.procedimento;
+
+    if (procedimento != null) {
+      _descricaoProcedimentoController.text = procedimento.descricao;
+      _precoProcedimentoController.text =
+          'R\$ ${procedimento.preco.toStringAsFixed(2).replaceAll('.', ',')}';
+      _duracaoProcedimentoController.text = procedimento.duracaoEstimada
+          .toString();
+    }
   }
 
   @override
@@ -44,12 +60,18 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     super.dispose();
   }
 
-  Future<void> _adicionarProcedimento() async {
-    final precoTexto = _precoProcedimentoController.text
+  double? _converterPreco(String valor) {
+    final texto = valor
         .replaceAll('R\$', '')
+        .replaceAll('.', '')
         .replaceAll(',', '.')
         .trim();
-    final preco = double.tryParse(precoTexto);
+
+    return double.tryParse(texto);
+  }
+
+  ProcedimentoModel _montarProcedimento() {
+    final preco = _converterPreco(_precoProcedimentoController.text);
     final duracaoEstimada = int.tryParse(
       _duracaoProcedimentoController.text.trim(),
     );
@@ -61,14 +83,17 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
       throw const FormatException();
     }
 
-    final procedimento = ProcedimentoModel(
-      idUsuario: idUsuario,
-      descricao: _descricaoProcedimentoController.text,
+    final procedimentoAtual = widget.procedimento;
+
+    return ProcedimentoModel(
+      id: procedimentoAtual?.id,
+      idUsuario: procedimentoAtual?.idUsuario ?? idUsuario,
+      descricao: _descricaoProcedimentoController.text.trim(),
       preco: preco,
       duracaoEstimada: duracaoEstimada,
+      ativo: procedimentoAtual?.ativo ?? true,
+      criadoEm: procedimentoAtual?.criadoEm,
     );
-    await _controller.adicionarProcedimento(procedimento);
-    return;
   }
 
   Future<void> _salvar() async {
@@ -79,74 +104,60 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     setState(() => _salvando = true);
 
     try {
-      await _adicionarProcedimento();
+      final procedimento = _montarProcedimento();
+
+      final descricaoExiste = await _controller.existeDescricaoAtiva(
+        idUsuario: procedimento.idUsuario,
+        descricao: procedimento.descricao,
+        idProcedimentoAtual: procedimento.id,
+      );
+
+      if (descricaoExiste) {
+        if (!mounted) return;
+
+        setState(() {
+          _erroDescricaoDuplicada =
+              'Já existe um procedimento ativo com esta descrição.';
+        });
+        _procedimentoFormKey.currentState!.validate();
+        return;
+      }
+
+      if (_editando) {
+        await _controller.editarProcedimento(procedimento);
+      } else {
+        await _controller.adicionarProcedimento(procedimento);
+      }
 
       if (!mounted) return;
-      _mostrarMensagem('Procedimento salvo.', sucesso: true);
+      final mensagem = _editando
+          ? 'Procedimento atualizado com sucesso!'
+          : 'Procedimento salvo com sucesso!';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarSucesso(mensagem));
       Navigator.of(context).pop(true);
     } on FormatException {
-      _mostrarMensagem('Informe valores válidos.');
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(snackBarErro('Informe valores válidos.'));
     } on AppException catch (erro) {
-      _mostrarMensagem(erro.mensagem);
-    } catch (erro) {
-      _mostrarMensagem('Não foi possível salvar.');
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(erro.mensagem));
+    } catch (_) {
+      if (!mounted) return;
+
+      final mensagem = _editando
+          ? 'Não foi possível editar o procedimento. Tente novamente.'
+          : 'Não foi possível salvar o procedimento. Tente novamente.';
+
+      ScaffoldMessenger.of(context).showSnackBar(snackBarErro(mensagem));
     } finally {
       if (mounted) {
         setState(() => _salvando = false);
       }
     }
-  }
-
-  void _mostrarMensagem(String mensagem, {bool sucesso = false}) {
-    final overlay = Overlay.of(context);
-
-    late OverlayEntry entrada;
-
-    entrada = OverlayEntry(
-      builder: (context) {
-        return Positioned(
-          top: MediaQuery.of(context).padding.top,
-          left: 20,
-          right: 20,
-          child: IgnorePointer(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 280),
-                child: Material(
-                  color: (sucesso ? _fundoSucesso : _fundoErro).withValues(
-                    alpha: 1,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  elevation: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      mensagem,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: (sucesso ? _corSucesso : _corErro),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(entrada);
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (entrada.mounted) {
-        entrada.remove();
-      }
-    });
   }
 
   @override
@@ -169,8 +180,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'NOVO PROCEDIMENTO',
+                      Text(
+                        _editando ? 'EDITAR PROCEDIMENTO' : 'NOVO PROCEDIMENTO',
                         style: TextStyle(
                           color: Color(0xFF9575CD),
                           fontSize: 13,
@@ -178,8 +189,10 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                           letterSpacing: 0.8,
                         ),
                       ),
-                      const Text(
-                        'Cadastrar Procedimento',
+                      Text(
+                        _editando
+                            ? 'Editar Procedimento'
+                            : 'Cadastrar Procedimento',
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,
@@ -212,11 +225,15 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                       rotulo: 'Descrição do Procedimento*',
                       descricao: 'Ex.: Esmaltação Comum',
                       controller: _descricaoProcedimentoController,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      onChanged: (_) {
+                        if (_erroDescricaoDuplicada != null) {
+                          setState(() => _erroDescricaoDuplicada = null);
+                        }
+                      },
                       validator: (valor) {
-                        final descricao = valor?.trim() ?? '';
-                        return descricao.isEmpty || valor == null
-                            ? 'Preencha este campo.'
-                            : null;
+                        return validarObrigatorio(valor, 'Preencha este campo.') ??
+                            _erroDescricaoDuplicada;
                       },
                     ),
 
@@ -240,11 +257,7 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                                 controller: _precoProcedimentoController,
                                 keyboardType: TextInputType.number,
                                 validator: (valor) {
-                                  final texto = (valor ?? '')
-                                      .replaceAll(RegExp(r'[^0-9]'), '')
-                                      .replaceAll(',', '.');
-
-                                  final preco = double.tryParse(texto);
+                                  final preco = _converterPreco(valor ?? '');
 
                                   if (preco == null) {
                                     return 'Preencha este campo.';
@@ -356,6 +369,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
     TextInputType? tipoTeclado,
     required TextEditingController controller,
     required String? Function(String?)? validator,
+    AutovalidateMode? autovalidateMode,
+    void Function(String)? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,6 +382,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          onChanged: onChanged,
+          autovalidateMode: autovalidateMode,
           keyboardType: tipoTeclado ?? TextInputType.text,
           validator: validator,
           decoration: InputDecoration(
