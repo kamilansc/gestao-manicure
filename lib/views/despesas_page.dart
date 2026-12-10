@@ -9,6 +9,7 @@ import '../widgets/card_despesa.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/despesa_controller.dart';
 import 'nova_despesa_page.dart';
+import '../widgets/calendario_agenda.dart';
 
 class DespesasPage extends StatefulWidget {
   const DespesasPage({super.key});
@@ -22,21 +23,139 @@ class _DespesasPageState extends State<DespesasPage> {
   final Color corRoxoEscuro = const Color(0xFF8265D5);
 
   final DespesaController _controller = DespesaController();
-  late final Stream<List<DespesaModel>> _despesasStream;
+  late Stream<List<DespesaModel>> _despesasStream;
+  DateTime _dataSelecionada = DateTime.now();
   final Set<String> _excluindoIds = {};
 
   @override
   void initState() {
     super.initState();
+    _carregarDespesas();
+  }
 
+  void _carregarDespesas() {
     final usuario = AuthController().usuarioAtual!;
 
-    _despesasStream = _controller.carregarDespesas(idUsuario: usuario.uid);
+    _despesasStream = _controller.carregarDespesas(
+      idUsuario: usuario.uid,
+      mes: _dataSelecionada,
+    );
+  }
+
+  void _selecionarData(DateTime data) {
+    final mesmoMes =
+        data.year == _dataSelecionada.year &&
+        data.month == _dataSelecionada.month;
+
+    setState(() {
+      _dataSelecionada = data;
+
+      if (!mesmoMes) {
+        _carregarDespesas();
+      }
+    });
+  }
+
+  void _abrirCalendario() {
+    final usuario = AuthController().usuarioAtual!;
+
+    var streamCalendario = _controller.carregarDespesas(
+      idUsuario: usuario.uid,
+      mes: _dataSelecionada,
+    );
+
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+          ),
+          child: StatefulBuilder(
+            builder: (context, atualizarCalendario) {
+              return StreamBuilder<List<DespesaModel>>(
+                stream: streamCalendario,
+                builder: (context, snapshot) {
+                  final despesas =
+                      snapshot.connectionState == ConnectionState.active &&
+                          !snapshot.hasError
+                      ? snapshot.data ?? <DespesaModel>[]
+                      : <DespesaModel>[];
+
+                  final dias = _controller.extrairDiasComDespesa(despesas);
+
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (snapshot.hasError)
+                        const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Text(
+                            'Não foi possível carregar as marcações.',
+                          ),
+                        ),
+                      Flexible(
+                        child: CalendarioAgenda(
+                          rotulo: 'SUAS DESPESAS',
+                          mostrarLegendaClientes: true,
+                          textoLegenda: 'Com despesa',
+                          dataSelecionada: _dataSelecionada,
+                          diasComAtendimento: dias,
+                          onMesAlterado: (mes) {
+                            atualizarCalendario(() {
+                              streamCalendario = _controller.carregarDespesas(
+                                idUsuario: usuario.uid,
+                                mes: mes,
+                              );
+                            });
+                          },
+                          onDataSelecionada: (data) {
+                            _selecionarData(data);
+                            Navigator.pop(context);
+                          },
+                          onVoltarParaHoje: () {
+                            _selecionarData(DateTime.now());
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _rotuloMes() {
+    const meses = [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro',
+    ];
+
+    return '${meses[_dataSelecionada.month - 1]} '
+        '${_dataSelecionada.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<DespesaModel>>(
+      key: ValueKey(DateTime(_dataSelecionada.year, _dataSelecionada.month)),
       stream: _despesasStream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -66,9 +185,11 @@ class _DespesasPageState extends State<DespesasPage> {
         child: Column(
           children: [
             CabecalhoPagina(
-              rotulo: 'MÊS ATUAL',
+              rotulo: _rotuloMes(),
               titulo: 'Gastos & Materiais',
               dicaBotao: 'Adicionar despesa',
+              dicaBotaoSecundario: 'Consultar outro mês',
+              onBotaoSecundario: _abrirCalendario,
               onAdicionar: () {
                 showModalBottomSheet<void>(
                   context: context,
