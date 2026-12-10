@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/atendimento_controller.dart';
@@ -202,7 +204,7 @@ class _ConfirmacaoAtendimentoPageState
         ),
         Text(
           '${atendimento.nomeCliente} '
-          '(${_controller.formatarHora(atendimento.data)})',
+          '(${formatarHora(atendimento.data)})',
           style: TextStyle(
             color: corTexto,
             fontSize: 21,
@@ -384,7 +386,7 @@ class _ConfirmacaoAtendimentoPageState
             ),
           ),
           Text(
-            _controller.formatarMoeda(_controller.calcularTotal(_itens)),
+            formatarMoeda(_controller.calcularTotal(_itens)),
             style: TextStyle(
               color: corRosa,
               fontWeight: FontWeight.bold,
@@ -531,7 +533,7 @@ class _ConfirmacaoAtendimentoPageState
                       ),
                       subtitle: Text('${procedimento.duracaoEstimada} min'),
                       trailing: Text(
-                        _controller.formatarMoeda(procedimento.preco),
+                        formatarMoeda(procedimento.preco),
                         style: const TextStyle(
                           color: Color(0xFFB94D68),
                           fontWeight: FontWeight.bold,

@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/controllers/procedimento_controller.dart';
@@ -313,7 +315,7 @@ class CardProcedimento extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'R\$ ${procedimento.preco.toStringAsFixed(2).replaceAll('.', ',')}',
+                  formatarMoeda(procedimento.preco),
                   style: TextStyle(
                     color: corRosaGoiaba,
                     fontSize: 18,

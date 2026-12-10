@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
@@ -11,6 +13,7 @@ import 'package:gestao_manicure/widgets/botao_acao.dart';
 import 'package:gestao_manicure/widgets/cabecalho.dart';
 import 'package:gestao_manicure/widgets/mensagem_estado_tela.dart';
 import 'package:gestao_manicure/widgets/snackbar_mensagem.dart';
+import 'package:gestao_manicure/widgets/calendario_agenda.dart';
 
 class AtendimentosPage extends StatefulWidget {
   const AtendimentosPage({super.key});
@@ -20,49 +23,74 @@ class AtendimentosPage extends StatefulWidget {
 }
 
 class _AtendimentosPageState extends State<AtendimentosPage> {
-  String get _data => _dataHoje();
+  String get _data => _formatarData(_dataSelecionada);
   final Color corMelancia = Color.fromARGB(255, 252, 108, 133);
   final Color corRoxo = Color.fromARGB(255, 155, 123, 234);
   final Color corRosaClaro = const Color.fromARGB(255, 240, 227, 233);
+  final Color corRosaGoiaba = Color.fromARGB(255, 220, 105, 137);
+
 
   final AtendimentoController _controller = AtendimentoController();
-  late final Stream<List<AtendimentoModel>> _atendimentosStream;
+
+  late final String _idUsuario;
+  DateTime _dataSelecionada = DateTime.now();
+
+  bool get _estaEmHoje {
+    final hoje = DateTime.now();
+
+    return _dataSelecionada.year == hoje.year &&
+        _dataSelecionada.month == hoje.month &&
+        _dataSelecionada.day == hoje.day;
+  }
+
+  late Stream<List<AtendimentoModel>> _atendimentosStream;
+  late Stream<List<AtendimentoModel>> _atendimentosMesStream;
 
   @override
   void initState() {
     super.initState();
-    final idUsuario = AuthController().usuarioAtual!.uid;
+
+    _idUsuario = AuthController().usuarioAtual!.uid;
+
+    _atualizarAtendimentos();
+  }
+
+  void _atualizarAtendimentos() {
     _atendimentosStream = _controller.carregarAtendimentos(
-      idUsuario: idUsuario,
+      idUsuario: _idUsuario,
+      dia: _dataSelecionada,
+    );
+
+    _atendimentosMesStream = _controller.carregarAtendimentosDeUmMes(
+      idUsuario: _idUsuario,
+      mes: _dataSelecionada,
     );
   }
 
-  String _dataHoje() {
-    final data = DateTime.now();
-    const meses = [
-      'JAN',
-      'FEV',
-      'MAR',
-      'ABR',
-      'MAI',
-      'JUN',
-      'JUL',
-      'AGO',
-      'SET',
-      'OUT',
-      'NOV',
-      'DEZ',
-    ];
-
-    const diasDaSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
-
-    return '${diasDaSemana[data.weekday - 1]}, ${data.day} ${meses[data.month - 1]}';
+  void _selecionarData(DateTime data) {
+    setState(() {
+      _dataSelecionada = DateTime(data.year, data.month, data.day);
+      _atualizarAtendimentos();
+    });
   }
 
-  String _formatarHora(DateTime data) {
-    final hora = data.hour.toString();
-    final minuto = data.minute.toString().padLeft(2, '0');
-    return '$hora:$minuto';
+  void _voltarParaHoje() {
+    _selecionarData(DateTime.now());
+  }
+
+  String _formatarData(DateTime data) {
+    const meses = [
+      'JAN', 'FEV', 'MAR', 'ABR',
+      'MAI', 'JUN', 'JUL', 'AGO',
+      'SET', 'OUT', 'NOV', 'DEZ',
+    ];
+
+    const diasDaSemana = [
+      'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM',
+    ];
+
+    return '${diasDaSemana[data.weekday - 1]}, '
+        '${data.day} ${meses[data.month - 1]}';
   }
 
   String _formatarDuracaoEstimada(int duracaoEstimada) {
@@ -74,9 +102,6 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
         ? '$min min'
         : '${horas}h';
   }
-
-  String _formatarValor(double valor) =>
-      'R\$ ${valor.toStringAsFixed(2).replaceAll('.', ',')}';
 
   void _editarAtendimento(AtendimentoModel atendimento) {
     showModalBottomSheet(
@@ -94,7 +119,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
         titulo: 'Excluir atendimento',
         mensagem:
             'Deseja excluir o atendimento de ${atendimento.nomeCliente} '
-            'às ${_formatarHora(atendimento.data)}? '
+            'às ${formatarHora(atendimento.data)}? '
             'Esta ação não pode ser desfeita.',
       ),
     );
@@ -118,91 +143,160 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: CabecalhoPagina(
-                rotulo: _data,
-                titulo: 'Atendimentos do dia',
-                dicaBotao: 'Novo agendamento',
-                onAdicionar: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => const NovoAgendamentoPage(),
-                  );
-                },
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: StreamBuilder<List<AtendimentoModel>>(
-                  stream: _atendimentosStream,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return MensagemEstadoTela(
-                        mensagem:
-                            'Erro ao carregar atendimentos:\n${snapshot.error}',
-                        tipo: TipoMensagemEstadoTela.erro,
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: CabecalhoPagina(
+                    rotulo: _data,
+                    titulo: 'Atendimentos do dia',
+                    dicaBotao: 'Novo agendamento',
+                    onAdicionar: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const NovoAgendamentoPage(),
                       );
-                    }
+                    },
+                    dicaBotaoSecundario: 'Abrir calendário',
+                    onBotaoSecundario: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          return Dialog(
+                            backgroundColor: Colors.white,
+                            insetPadding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 24,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: MediaQuery.of(context).size.height * 0.9,
+                              ),
+                              child:StreamBuilder<List<AtendimentoModel>>(
+                                stream: _atendimentosMesStream,
+                                builder: (context, snapshot) {
+                                  final diasComAtendimento =  _controller.extrairDiasComAtendimento(snapshot.data ?? []);
 
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(
-                        child: CircularProgressIndicator(color: corMelancia),
+                                  return CalendarioAgenda(
+                                    dataSelecionada: _dataSelecionada,
+                                    diasComAtendimento: diasComAtendimento,
+                                    onDataSelecionada: (data) {
+                                      _selecionarData(data);
+                                      Navigator.of(context).pop();
+                                    },
+                                    onVoltarParaHoje: () {
+                                      _voltarParaHoje();
+                                      Navigator.of(context).pop();
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        },
                       );
-                    }
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: StreamBuilder<List<AtendimentoModel>>(
+                      stream: _atendimentosStream,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return MensagemEstadoTela(
+                            mensagem:
+                                'Erro ao carregar atendimentos:\n${snapshot.error}',
+                            tipo: TipoMensagemEstadoTela.erro,
+                          );
+                        }
 
-                    // Agendados primeiro, concluídos por último; dentro de
-                    // cada grupo, por horário.
-                    final atendimentos = [...?snapshot.data]
-                      ..sort((a, b) {
-                        final porStatus = (a.status == 'concluido' ? 1 : 0)
-                            .compareTo(b.status == 'concluido' ? 1 : 0);
-                        return porStatus != 0
-                            ? porStatus
-                            : a.data.compareTo(b.data);
-                      });
-                    final qtdAgendados = atendimentos
-                        .where((a) => a.status == 'agendado')
-                        .length;
-                    final qtdConcluidos = atendimentos
-                        .where((a) => a.status == 'concluido')
-                        .length;
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return Center(
+                            child: CircularProgressIndicator(color: corMelancia),
+                          );
+                        }
 
-                    return Column(
-                      children: [
-                        _resumoDoDia(
-                          total: atendimentos.length,
-                          agendados: qtdAgendados,
-                          concluidos: qtdConcluidos,
-                        ),
-                        const SizedBox(height: 16),
-                        Expanded(
-                          child: atendimentos.isEmpty
-                              ? const MensagemEstadoTela(
-                                  mensagem: 'Nenhum atendimento para hoje.',
-                                )
-                              : ListView.separated(
-                                  padding: EdgeInsets.zero,
-                                  itemCount: atendimentos.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: 12),
-                                  itemBuilder: (context, index) =>
-                                      _cardAtendimento(atendimentos[index]),
-                                ),
-                        ),
-                      ],
-                    );
-                  },
+                        // Agendados primeiro, concluídos por último; dentro de
+                        // cada grupo, por horário.
+                        final atendimentos = [...?snapshot.data]
+                          ..sort((a, b) {
+                            final porStatus = (a.status == 'concluido' ? 1 : 0)
+                                .compareTo(b.status == 'concluido' ? 1 : 0);
+                            return porStatus != 0
+                                ? porStatus
+                                : a.data.compareTo(b.data);
+                          });
+                        final qtdAgendados = atendimentos
+                            .where((a) => a.status == 'agendado')
+                            .length;
+                        final qtdConcluidos = atendimentos
+                            .where((a) => a.status == 'concluido')
+                            .length;
+
+                        return Column(
+                          children: [
+                            _resumoDoDia(
+                              total: atendimentos.length,
+                              agendados: qtdAgendados,
+                              concluidos: qtdConcluidos,
+                            ),
+                            const SizedBox(height: 16),
+                            Expanded(
+                              child: atendimentos.isEmpty
+                                  ? const MensagemEstadoTela(
+                                      mensagem: 'Nenhum atendimento para esta data.',
+                                    )
+                                  : ListView.separated(
+                                      padding: const EdgeInsets.only(bottom: 90),
+                                      itemCount: atendimentos.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (context, index) =>
+                                          _cardAtendimento(atendimentos[index]),
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                ],
+            ), 
+            if (!_estaEmHoje)
+              Positioned(
+                bottom: 20,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: ElevatedButton.icon(
+                    onPressed: _voltarParaHoje,
+                    label: const Text(
+                      'Voltar para hoje',
+                      style: TextStyle(fontSize: 13)
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: corMelancia,
+                      foregroundColor: Colors.white,
+                      elevation: 2,
+                      shadowColor: Colors.black.withValues(alpha: 0.08),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+          ]
+        )
       ),
     );
   }
@@ -283,7 +377,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  _formatarHora(atendimento.data),
+                  formatarHora(atendimento.data),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
@@ -385,7 +479,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                       ),
                     ),
                     Text(
-                      _formatarValor(
+                      formatarMoeda(
                         atendimento.valorRecebido ??
                             atendimento.valorTotalPrevisto,
                       ),

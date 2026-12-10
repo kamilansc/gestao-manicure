@@ -1,3 +1,5 @@
+import '../utils/validadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
@@ -230,11 +232,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                         }
                       },
                       validator: (valor) {
-                        final descricao = valor?.trim() ?? '';
-                        if (descricao.isEmpty) {
-                          return 'Preencha este campo.';
-                        }
-                        return _erroDescricaoDuplicada;
+                        return validarObrigatorio(valor, 'Preencha este campo.') ??
+                            _erroDescricaoDuplicada;
                       },
                     ),
 

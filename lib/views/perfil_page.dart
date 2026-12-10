@@ -1,3 +1,5 @@
+import '../utils/formatadores.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/atendimento_controller.dart';
@@ -290,7 +292,7 @@ class _PerfilPageState extends State<PerfilPage> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    _controller.formatarMoeda(resumo.lucro),
+                    formatarMoeda(resumo.lucro),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -346,7 +348,7 @@ class _PerfilPageState extends State<PerfilPage> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              _controller.formatarMoeda(valor),
+              formatarMoeda(valor),
               style: TextStyle(
                 color: cor,
                 fontSize: 18,
@@ -451,7 +453,7 @@ class _PerfilPageState extends State<PerfilPage> {
               ),
             ),
             Text(
-              _controller.formatarMoeda(valor),
+              formatarMoeda(valor),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

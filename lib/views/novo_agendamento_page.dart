@@ -1,3 +1,4 @@
+import '../utils/formatadores.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gestao_manicure/widgets/campo_endereco.dart';
@@ -62,11 +63,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
     _nomeController.text = atendimento.nomeCliente;
     _enderecoController.text = atendimento.enderecoCliente;
     _localizacaoSelecionada = atendimento.localizacao;
-    _dataController.text =
-        '${data.day.toString().padLeft(2, '0')}/'
-        '${data.month.toString().padLeft(2, '0')}/'
-        '${data.year}';
-    _horarioController.text = _atendimentoController.formatarHora(data);
+    _dataController.text = formatarData(data);
+    _horarioController.text = formatarHora(data);
 
     _atendimentoController
         .carregarProcedimentosParaEdicao(atendimento)
@@ -230,7 +228,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                       ),
                                     ),
                                     Text(
-                                      'R\$ ${procedimento.preco.toStringAsFixed(2)}',
+                                      formatarMoeda(procedimento.preco),
                                       style: const TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
@@ -512,12 +510,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             );
 
                             if (dataEscolhida != null) {
-                              final dia = dataEscolhida.day.toString().padLeft(2, '0');
-                              final mes = dataEscolhida.month.toString().padLeft(2, '0');
-                              final ano = dataEscolhida.year.toString();
-
                               setState(() {
-                                _dataController.text = '$dia/$mes/$ano';
+                                _dataController.text = formatarData(dataEscolhida);
                               });
                             }
                           },
@@ -696,7 +690,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${procedimento.descricao} (R\$ ${procedimento.preco.toStringAsFixed(0)})',
+                            '${procedimento.descricao} (${formatarMoeda(procedimento.preco)})',
                             style: const TextStyle(
                               color: Color(0xFFB94D68),
                               fontSize: 12,
