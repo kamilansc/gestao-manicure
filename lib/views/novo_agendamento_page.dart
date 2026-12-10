@@ -1,4 +1,5 @@
 import '../utils/formatadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gestao_manicure/widgets/campo_endereco.dart';
@@ -16,8 +17,7 @@ class NovoAgendamentoPage extends StatefulWidget {
   const NovoAgendamentoPage({super.key, this.atendimento});
 
   @override
-  State<NovoAgendamentoPage> createState() =>
-      _NovoAgendamentoPageState();
+  State<NovoAgendamentoPage> createState() => _NovoAgendamentoPageState();
 }
 
 class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
@@ -86,7 +86,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
   }
 
   @override
-
   void dispose() {
     _nomeController.dispose();
     _dataController.dispose();
@@ -107,13 +106,12 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
               height: MediaQuery.of(context).size.height * 0.55,
               decoration: const BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(25),
-                ),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
               ),
               child: Column(
                 children: [
-                  Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Row(
                       children: [
                         const Expanded(
@@ -173,8 +171,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                             final procedimento = procedimentos[index];
                             final id = procedimento.id!;
 
-                            final selecionado =
-                                procedimentosSelecionados.containsKey(id);
+                            final selecionado = procedimentosSelecionados
+                                .containsKey(id);
 
                             return InkWell(
                               onTap: () {
@@ -182,7 +180,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                   if (selecionado) {
                                     procedimentosSelecionados.remove(id);
                                   } else {
-                                    procedimentosSelecionados[id] = procedimento;
+                                    procedimentosSelecionados[id] =
+                                        procedimento;
                                   }
                                   _erroProcedimentos = null;
                                 });
@@ -206,7 +205,8 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                   children: [
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             procedimento.descricao,
@@ -285,23 +285,21 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
     setState(() {
       _erroNome = _nomeController.text.trim().isEmpty
-          ? 'Por favor, insira o nome da cliente.'
+          ? 'Informe o nome da cliente.'
           : null;
 
       _erroEndereco = _enderecoController.text.trim().isEmpty
-          ? 'Por favor, insira o endereço do atendimento.'
+          ? 'Informe o endereço do atendimento.'
           : null;
 
-      _erroData = _dataController.text.isEmpty
-          ? 'Por favor, selecione uma data.'
-          : null;
+      _erroData = _dataController.text.isEmpty ? 'Selecione uma data.' : null;
 
       _erroHorario = _horarioController.text.isEmpty
-          ? 'Por favor, selecione um horário.'
+          ? 'Selecione um horário.'
           : null;
 
       _erroProcedimentos = procedimentosSelecionados.isEmpty
-          ? 'Por favor, selecione pelo menos um procedimento.'
+          ? 'Selecione pelo menos um procedimento.'
           : null;
 
       if (dataHorario == null && _erroData == null && _erroHorario == null) {
@@ -370,16 +368,14 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(25),
-          ),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
       child: Padding(
         padding: EdgeInsets.only(
           left: 20,
           right: 20,
           top: 20,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -428,10 +424,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
                   const SizedBox(height: 10),
 
-                  Container(
-                    height: 1,
-                    color: Colors.grey.shade400,
-                  ),
+                  Container(height: 1, color: Colors.grey.shade400),
                 ],
               ),
 
@@ -439,12 +432,14 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
 
               const Text(
                 'Nome da cliente',
-                style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               TextFormField(
                 controller: _nomeController,
                 decoration: InputDecoration(
                   hintText: 'Ex: Mariana Silva',
+                  errorText: _erroNome,
+                  errorStyle: const TextStyle(color: Colors.red, fontSize: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -455,22 +450,19 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                       width: 2.0,
                     ),
                   ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
                 ),
               ),
 
-              if (_erroNome != null) ...[
-                const SizedBox(height: 5),
-                Text(
-                  _erroNome!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-
               const SizedBox(height: 15),
-                  
+
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -481,14 +473,25 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                       children: [
                         const Text(
                           'Data',
-                          style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
                         ),
                         TextFormField(
                           controller: _dataController,
                           readOnly: true,
                           decoration: InputDecoration(
                             hintText: 'Ex: 01/01/2027',
-                            suffixIcon: const Icon(Icons.calendar_month, size: 20),
+                            errorText: _erroData,
+                            errorStyle: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
+                            suffixIcon: const Icon(
+                              Icons.calendar_month,
+                              size: 20,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -499,35 +502,39 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                 width: 2.0,
                               ),
                             ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red,
+                                width: 2,
+                              ),
+                            ),
                           ),
                           onTap: () async {
-                            final DateTime? dataEscolhida = await showDatePicker(
-                              context: context,
-                              initialDate:
-                                  obterDataHorario() ?? DateTime.now(),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime(2100),
-                            );
+                            final DateTime? dataEscolhida =
+                                await showDatePicker(
+                                  context: context,
+                                  initialDate:
+                                      obterDataHorario() ?? DateTime.now(),
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime(2100),
+                                );
 
                             if (dataEscolhida != null) {
                               setState(() {
-                                _dataController.text = formatarData(dataEscolhida);
+                                _dataController.text = formatarData(
+                                  dataEscolhida,
+                                );
                               });
                             }
                           },
                         ),
-                        if (_erroData != null) ...[
-                          const SizedBox(height: 5),
-                          Text(
-                            _erroData!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
                       ],
-                    )
+                    ),
                   ),
 
                   const SizedBox(width: 12),
@@ -539,7 +546,10 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                       children: [
                         const Text(
                           'Horário',
-                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
                         ),
 
                         TextFormField(
@@ -547,6 +557,11 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           readOnly: true,
                           decoration: InputDecoration(
                             hintText: 'Ex:14:30',
+                            errorText: _erroHorario,
+                            errorStyle: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
                             suffixIcon: const Icon(Icons.access_time, size: 20),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -556,6 +571,17 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                               borderSide: const BorderSide(
                                 color: Color.fromARGB(255, 252, 108, 133),
                                 width: 2.0,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: Colors.red,
+                                width: 2,
                               ),
                             ),
                           ),
@@ -568,62 +594,42 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                                   : const TimeOfDay(hour: 10, minute: 0),
                             );
                             if (horaEscolhida != null) {
-                              final hora = horaEscolhida.hour.toString().padLeft(2, '0');
-                              final minuto = horaEscolhida.minute.toString().padLeft(2, '0');
+                              final hora = horaEscolhida.hour
+                                  .toString()
+                                  .padLeft(2, '0');
+                              final minuto = horaEscolhida.minute
+                                  .toString()
+                                  .padLeft(2, '0');
                               setState(() {
                                 _horarioController.text = '$hora:$minuto';
                               });
                             }
-                          },   
+                          },
                         ),
-
-                        if (_erroHorario != null) ...[
-                          const SizedBox(height: 5),
-                          Text(
-                            _erroHorario!,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
 
               const SizedBox(height: 15),
               const Text(
                 'Endereço do atendimento',
-                style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               CampoEndereco(
                 controller: _enderecoController,
+                errorText: _erroEndereco,
                 onLocalizacaoAlterada: (localizacao) {
                   _localizacaoSelecionada = localizacao;
                 },
               ),
 
-              if (_erroEndereco != null) ...[
-                const SizedBox(height: 5),
-                Text(
-                  _erroEndereco!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-
               const SizedBox(height: 20),
 
               const Text(
                 'Selecione o procedimento',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 12),
@@ -647,9 +653,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                         color: Color.fromARGB(255, 252, 108, 133),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text('Escolher procedimentos'),
-                      ),
+                      const Expanded(child: Text('Escolher procedimentos')),
                       const Icon(Icons.keyboard_arrow_down),
                     ],
                   ),
@@ -660,10 +664,7 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                 const SizedBox(height: 5),
                 Text(
                   _erroProcedimentos!,
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
                 ),
               ],
 
@@ -672,7 +673,9 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: procedimentosSelecionados.values.map((procedimento) {
+                  children: procedimentosSelecionados.values.map((
+                    procedimento,
+                  ) {
                     return Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -701,7 +704,9 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                           GestureDetector(
                             onTap: () {
                               setState(() {
-                                procedimentosSelecionados.remove(procedimento.id);
+                                procedimentosSelecionados.remove(
+                                  procedimento.id,
+                                );
                               });
                             },
                             child: const Icon(
@@ -739,7 +744,6 @@ class _NovoAgendamentoPageState extends State<NovoAgendamentoPage> {
                       child: const Text('Voltar'),
                     ),
                   ),
-
 
                   const SizedBox(width: 10),
 
