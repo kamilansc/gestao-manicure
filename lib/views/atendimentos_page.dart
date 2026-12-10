@@ -29,7 +29,6 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
   final Color corRosaClaro = const Color.fromARGB(255, 240, 227, 233);
   final Color corRosaGoiaba = Color.fromARGB(255, 220, 105, 137);
 
-
   final AtendimentoController _controller = AtendimentoController();
 
   late final String _idUsuario;
@@ -80,14 +79,21 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
 
   String _formatarData(DateTime data) {
     const meses = [
-      'JAN', 'FEV', 'MAR', 'ABR',
-      'MAI', 'JUN', 'JUL', 'AGO',
-      'SET', 'OUT', 'NOV', 'DEZ',
+      'JAN',
+      'FEV',
+      'MAR',
+      'ABR',
+      'MAI',
+      'JUN',
+      'JUL',
+      'AGO',
+      'SET',
+      'OUT',
+      'NOV',
+      'DEZ',
     ];
 
-    const diasDaSemana = [
-      'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM',
-    ];
+    const diasDaSemana = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
 
     return '${diasDaSemana[data.weekday - 1]}, '
         '${data.day} ${meses[data.month - 1]}';
@@ -155,6 +161,8 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                     dicaBotao: 'Novo agendamento',
                     onAdicionar: () {
                       showModalBottomSheet(
+                        isDismissible: false,
+                        useSafeArea: true,
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
@@ -174,12 +182,16 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                             ),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
-                                maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                maxHeight:
+                                    MediaQuery.of(context).size.height * 0.9,
                               ),
-                              child:StreamBuilder<List<AtendimentoModel>>(
+                              child: StreamBuilder<List<AtendimentoModel>>(
                                 stream: _atendimentosMesStream,
                                 builder: (context, snapshot) {
-                                  final diasComAtendimento =  _controller.extrairDiasComAtendimento(snapshot.data ?? []);
+                                  final diasComAtendimento = _controller
+                                      .extrairDiasComAtendimento(
+                                        snapshot.data ?? [],
+                                      );
 
                                   return CalendarioAgenda(
                                     dataSelecionada: _dataSelecionada,
@@ -216,9 +228,12 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                           );
                         }
 
-                        if (snapshot.connectionState == ConnectionState.waiting) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
                           return Center(
-                            child: CircularProgressIndicator(color: corMelancia),
+                            child: CircularProgressIndicator(
+                              color: corMelancia,
+                            ),
                           );
                         }
 
@@ -250,10 +265,13 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                             Expanded(
                               child: atendimentos.isEmpty
                                   ? const MensagemEstadoTela(
-                                      mensagem: 'Nenhum atendimento para esta data.',
+                                      mensagem:
+                                          'Nenhum atendimento para esta data.',
                                     )
                                   : ListView.separated(
-                                      padding: const EdgeInsets.only(bottom: 90),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 90,
+                                      ),
                                       itemCount: atendimentos.length,
                                       separatorBuilder: (_, _) =>
                                           const SizedBox(height: 12),
@@ -267,8 +285,8 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                     ),
                   ),
                 ),
-                ],
-            ), 
+              ],
+            ),
             if (!_estaEmHoje)
               Positioned(
                 bottom: 20,
@@ -279,7 +297,7 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                     onPressed: _voltarParaHoje,
                     label: const Text(
                       'Voltar para hoje',
-                      style: TextStyle(fontSize: 13)
+                      style: TextStyle(fontSize: 13),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: corMelancia,
@@ -295,8 +313,8 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
                   ),
                 ),
               ),
-          ]
-        )
+          ],
+        ),
       ),
     );
   }

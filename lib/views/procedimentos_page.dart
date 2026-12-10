@@ -62,24 +62,12 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
   }
 
   void _editarProcedimento(ProcedimentoModel procedimento) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 24,
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.9,
-            ),
-            child: NovoProcedimentoPage(procedimento: procedimento),
-          ),
-        );
-      },
+      isDismissible: false,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      builder: (context) => NovoProcedimentoPage(procedimento: procedimento),
     );
   }
 
@@ -110,26 +98,13 @@ class _ProcedimentosPageState extends State<ProcedimentosPage> {
                     rotulo: 'CATÁLOGO',
                     titulo: 'Meus Procedimentos',
                     dicaBotao: 'Adicionar procedimento',
-                    onAdicionar: () => showDialog(
-                      barrierDismissible: false,
+                    onAdicionar: () => showModalBottomSheet(
+                      isScrollControlled: true,
+                      isDismissible: false,
+                      useSafeArea: true,
+                      backgroundColor: Colors.white,
                       context: context,
-                      builder: (context) {
-                        return Dialog(
-                          backgroundColor: Colors.white,
-                          insetPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 24,
-                          ),
-
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight:
-                                  MediaQuery.of(context).size.height * 0.9,
-                            ),
-                            child: const NovoProcedimentoPage(),
-                          ),
-                        );
-                      },
+                      builder: (context) => const NovoProcedimentoPage(),
                     ),
                   ),
                   const SizedBox(height: 14),
