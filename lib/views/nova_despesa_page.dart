@@ -1,3 +1,4 @@
+import '../utils/validadores.dart';
 import '../utils/formatadores.dart';
 
 import 'package:flutter/material.dart';
@@ -159,13 +160,6 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
     );
   }
 
-  String? _validarObrigatorio(String? valor, String mensagem) {
-    if (valor == null || valor.trim().isEmpty) {
-      return mensagem;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -229,7 +223,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   controller: _descricaoController,
                   decoration: _decoracaoCampo(dica: 'Ex: Caixa de luvas'),
                   validator: (valor) =>
-                      _validarObrigatorio(valor, 'Informe a descrição.'),
+                      validarObrigatorio(valor, 'Informe a descrição.'),
                 ),
                 const SizedBox(height: 16),
                 _tituloCampo('Categoria'),
@@ -239,7 +233,7 @@ class _NovaDespesaPageState extends State<NovaDespesaPage> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _decoracaoCampo(dica: 'Ex: Descartáveis'),
                   validator: (valor) =>
-                      _validarObrigatorio(valor, 'Informe a categoria.'),
+                      validarObrigatorio(valor, 'Informe a categoria.'),
                 ),
                 const SizedBox(height: 16),
 

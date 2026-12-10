@@ -1,3 +1,5 @@
+import '../utils/validadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
@@ -162,12 +164,8 @@ class _NovoProcedimentoPageState extends State<NovoProcedimentoPage> {
                       rotulo: 'Descrição do Procedimento*',
                       descricao: 'Ex.: Esmaltação Comum',
                       controller: _descricaoProcedimentoController,
-                      validator: (valor) {
-                        final descricao = valor?.trim() ?? '';
-                        return descricao.isEmpty || valor == null
-                            ? 'Preencha este campo.'
-                            : null;
-                      },
+                      validator: (valor) =>
+                          validarObrigatorio(valor, 'Preencha este campo.'),
                     ),
 
                     Row(

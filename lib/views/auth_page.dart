@@ -1,3 +1,5 @@
+import '../utils/validadores.dart';
+
 import 'package:flutter/material.dart';
 import 'package:gestao_manicure/controllers/auth_controller.dart';
 import 'package:gestao_manicure/widgets/campo_auth.dart';
@@ -323,9 +325,7 @@ class _CadastroPageState extends State<CadastroPage> {
                           textCapitalization: TextCapitalization.words,
                           enabled: !_carregando,
                           validator: (valor) =>
-                              (valor == null || valor.trim().isEmpty)
-                              ? 'Informe seu nome.'
-                              : null,
+                              validarObrigatorio(valor, 'Informe seu nome.'),
                         ),
                         const SizedBox(height: 12),
                         CampoAuth(
