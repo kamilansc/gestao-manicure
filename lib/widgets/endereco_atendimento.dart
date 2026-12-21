@@ -35,10 +35,13 @@ class EnderecoAtendimento extends StatelessWidget {
         child: SizedBox(
           width: 440,
           height: MediaQuery.sizeOf(context).height * 0.65,
-          child: MapaAtendimento(
-            latitude: coordenadas.latitude,
-            longitude: coordenadas.longitude,
-            endereco: endereco,
+          // Mantém os avisos no modal, sem repeti-los na tela atrás dele.
+          child: ScaffoldMessenger(
+            child: MapaAtendimento(
+              latitude: coordenadas.latitude,
+              longitude: coordenadas.longitude,
+              endereco: endereco,
+            ),
           ),
         ),
       ),

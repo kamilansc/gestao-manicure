@@ -21,7 +21,7 @@ class LocalizacaoService {
       throw StateError('Sem permissão, o mapa mostra apenas o atendimento.');
     }
 
-    // Uma leitura pontual basta para a linha direta; não iniciamos rastreamento contínuo.
+    // Obtém a origem uma vez; o trajeto não acompanha o deslocamento em tempo real.
     return Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
