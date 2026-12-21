@@ -17,6 +17,7 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final AuthController _controller = AuthController();
   final Color _corMelancia = const Color.fromARGB(255, 252, 108, 133);
+  final Color _corPrincipalLogo = const Color(0xFFE85D83);
 
   bool _googleEmAndamento = false;
 
@@ -63,12 +64,12 @@ class _AuthPageState extends State<AuthPage> {
                   // const Icon(Icons.auto_awesome, color: Colors.white, size: 38),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'BelaTHE',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w500,
-                    color: Colors.black87,
+                    color: _corPrincipalLogo,
                   ),
                 ),
                 const SizedBox(height: 4),
